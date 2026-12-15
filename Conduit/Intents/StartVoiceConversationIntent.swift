@@ -109,11 +109,6 @@ struct StartVoiceConversationIntent: AppIntent {
     /// Bring Conduit to the foreground before the pending voice launch is
     /// consumed. Never background-only: microphone capture and the voice
     /// conversation belong to the foreground app scene.
-    @available(iOS 26.0, *)
-    static var supportedModes: IntentModes {
-        .foreground(.immediate)
-    }
-
     @Parameter(title: "Profile") var profile: ConduitProfileEntity?
 
     init() {}

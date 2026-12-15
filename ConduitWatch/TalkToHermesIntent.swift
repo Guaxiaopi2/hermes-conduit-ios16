@@ -25,11 +25,7 @@ struct TalkToHermesIntent: AppIntent {
     /// The call needs the app in front: the microphone and the call screen
     /// belong to it.
     @available(watchOS 26.0, *)
-    static var supportedModes: IntentModes {
-        .foreground(.immediate)
-    }
-
-    @MainActor
+        @MainActor
     func perform() async throws -> some IntentResult {
         WatchCallRequests.handler?("intent")
         return .result()

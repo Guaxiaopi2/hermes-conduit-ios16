@@ -23,11 +23,6 @@ struct NewChatIntent: AppIntent {
     @available(iOS, deprecated: 26.0, message: "Use supportedModes on iOS 26+; retained for iOS 18–25.")
     static let openAppWhenRun: Bool = true
 
-    @available(iOS 26.0, *)
-    static var supportedModes: IntentModes {
-        .foreground(.immediate)
-    }
-
     /// The profile to start it in; the one on screen when left empty.
     @Parameter(title: "Profile") var profile: ConduitProfileEntity?
 

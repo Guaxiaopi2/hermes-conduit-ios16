@@ -1485,10 +1485,11 @@ struct BotRosterView: View {
                 for index in roomFlights.indices where ids.contains(roomFlights[index].id) {
                     roomFlights[index].landed = true
                 }
-            } completion: {
-                roomFlights.removeAll { ids.contains($0.id) }
-                if !newRoom.isEmpty { Haptics.light() }
             }
+            // iOS 16: no withAnimation completion; approximate with a delay.
+            try? await Task.sleep(for: .milliseconds(500))
+            roomFlights.removeAll { ids.contains($0.id) }
+            if !newRoom.isEmpty { Haptics.light() }
         }
     }
 
@@ -1703,7 +1704,8 @@ struct BotRosterView: View {
             roomsBeforeCreate = nil
             roomFlights = []
             newRoom.clear()
-        } completion: {
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
             var settle = Transaction()
             settle.disablesAnimations = true
             withTransaction(settle) { landingRoomID = nil }

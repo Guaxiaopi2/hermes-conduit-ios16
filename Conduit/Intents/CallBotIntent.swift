@@ -31,11 +31,6 @@ struct CallBotIntent: AppIntent {
 
     /// In the background, and on screen when iOS refuses the call from
     /// there (issue 4067): `perform` asks to come forward itself.
-    @available(iOS 26.0, *)
-    static var supportedModes: IntentModes {
-        [.background, .foreground(.dynamic)]
-    }
-
     /// The dashboard in use's bots: the call connects to it.
     @Parameter(title: "Profile", requestValueDialog: "Which bot should Conduit call?", optionsProvider: ConduitLocalProfileOptions())
     var profile: ConduitProfileEntity
@@ -74,13 +69,8 @@ struct CallBotIntent: AppIntent {
     /// before iOS 26, which has no way to, and where iOS won't.
     @MainActor
     private func comeForward() async -> Bool {
-        guard #available(iOS 26.0, *), systemContext.currentMode.canContinueInForeground else { return false }
-        do {
-            try await continueInForeground(alwaysConfirm: false)
-            return true
-        } catch {
-            return false
-        }
+        // iOS 16: AppIntents has no foreground-continue API.
+        return false
     }
 }
 

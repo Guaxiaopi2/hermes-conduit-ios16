@@ -134,9 +134,14 @@ struct CapabilityConnectorsTab: View {
             installing = nil
             addTarget = nil
         }
-        .navigationDestination(item: $opened) { name in
-            ConnectorDetailPage(name: name, store: store)
-                .v2TabBarClearance()
+        .navigationDestination(isPresented: Binding(
+            get: { opened != nil },
+            set: { if !$0 { opened = nil } }
+        )) {
+            if let name = opened {
+                ConnectorDetailPage(name: name, store: store)
+                    .v2TabBarClearance()
+            }
         }
     }
 

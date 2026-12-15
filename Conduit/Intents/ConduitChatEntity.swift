@@ -117,11 +117,6 @@ struct OpenConduitChatIntent: OpenIntent {
     @available(iOS, deprecated: 26.0, message: "Use supportedModes on iOS 26+; retained for iOS 18–25.")
     static let openAppWhenRun: Bool = true
 
-    @available(iOS 26.0, *)
-    static var supportedModes: IntentModes {
-        .foreground(.immediate)
-    }
-
     @Parameter(title: "Chat")
     var target: ConduitChatEntity
 

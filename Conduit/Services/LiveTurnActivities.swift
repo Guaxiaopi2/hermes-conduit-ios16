@@ -317,10 +317,12 @@ final class LiveTurnActivities {
                 self?.arrived(activity)
             }
         }
-        Task { [weak self] in
-            for await data in Activity<HermesTurnAttributes>.pushToStartTokenUpdates {
-                self?.startToken = data.map { String(format: "%02x", $0) }.joined()
-                self?.syncStartToken()
+        if #available(iOS 17.2, *) {
+            Task { [weak self] in
+                for await data in Activity<HermesTurnAttributes>.pushToStartTokenUpdates {
+                    self?.startToken = data.map { String(format: "%02x", $0) }.joined()
+                    self?.syncStartToken()
+                }
             }
         }
     }

@@ -45,11 +45,6 @@ struct LogToHermesIntent: AppIntent {
     @available(iOS, deprecated: 26.0, message: "Use supportedModes on iOS 26+; retained for iOS 18–25.")
     static let openAppWhenRun: Bool = false
 
-    @available(iOS 26.0, *)
-    static var supportedModes: IntentModes {
-        .background
-    }
-
     @Parameter(title: "Kind", default: .other)
     var kind: ShortcutEventKindEntity
 
