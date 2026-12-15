@@ -141,8 +141,6 @@ final class AccessibilityLabelAuditTests: XCTestCase {
                     .foregroundStyle(Color.primary)
                     // Pulses from the tap, so a start still waiting on
                     // permission or the microphone shows it's in flight.
-                    .symbolEffect(.pulse, isActive: isActive)
-                    .contentTransition(.symbolEffect(.replace))
                     .frame(width: 32, height: 32)
                     .conduitGlassControl(
                         cornerRadius: 16,

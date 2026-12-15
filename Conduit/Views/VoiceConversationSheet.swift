@@ -486,7 +486,6 @@ extension VoiceConversationSheet {
                 } else if dynamicTypeSize >= .xxLarge {
                     // Large text can outgrow a small screen.
                     ScrollView { v2Stage }
-                        .scrollBounceBehavior(.basedOnSize)
                 } else {
                     v2Stage
                 }
@@ -707,7 +706,6 @@ extension VoiceConversationSheet {
             .padding(.horizontal, 16)
             .padding(.vertical, 8)
         }
-        .defaultScrollAnchor(.bottom)
         .transition(.opacity)
     }
 

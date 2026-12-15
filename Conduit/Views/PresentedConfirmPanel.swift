@@ -159,9 +159,8 @@ struct PresentedConfirmPanel: View {
                         .textSelection(.enabled)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .fixedSize(horizontal: false, vertical: true)
-                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { previewHeight = $0 }
+                        .onGeometryChangeCompat(for: CGFloat.self) { $0.size.height } action: { previewHeight = $0 }
                 }
-                .scrollBounceBehavior(.basedOnSize)
                 // A ScrollView takes all the height it's offered, which left a
                 // short preview's box mostly empty at a 220 pt cap. The cap is
                 // the text's own height instead, and it still shrinks when

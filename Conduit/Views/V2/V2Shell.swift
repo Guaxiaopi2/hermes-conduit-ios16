@@ -766,9 +766,6 @@ private struct V2ScrollHold: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .onScrollPhaseChange { _, phase in
-                updates.setScrolling(phase != .idle && !voiceOver, by: id)
-            }
             .onDisappear { updates.setScrolling(false, by: id) }
     }
 }
@@ -1469,7 +1466,7 @@ struct V2Shell: View {
                     // Moving between under the list and centered snaps with
                     // the tab switch, as the screens do, instead of sliding.
                     .animation(nil, value: underList)
-                    .onGeometryChange(for: CGFloat.self) { proxy in
+                    .onGeometryChangeCompat(for: CGFloat.self) { proxy in
                         proxy.size.height
                     } action: { height in
                         if abs(height - tabBarHeight) > 0.5 { tabBarHeight = height }

@@ -183,7 +183,6 @@ struct MessageReactButton: View {
                 isPresented = false
                 Task { await appState.react(to: message.id, with: emoji) }
             }
-            .presentationCompactAdaptation(.popover)
         }
     }
 }

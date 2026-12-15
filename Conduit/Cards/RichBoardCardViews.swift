@@ -226,15 +226,6 @@ struct RichTableCard: View {
                     }
                     .padding(.vertical, 2)
                 }
-                .onScrollGeometryChange(for: HiddenEdges.self) { geometry in
-                    HiddenEdges(
-                        offset: geometry.contentOffset.x + geometry.contentInsets.leading,
-                        visibleWidth: geometry.containerSize.width,
-                        contentWidth: geometry.contentSize.width
-                    )
-                } action: { _, edges in
-                    hiddenEdges = edges
-                }
                 .mask { edgeFade }
                 if rows.count > Self.shownRows {
                     Button(showsAll ? AppLocalization.string("Show fewer") : AppLocalization.string("Show all")) {

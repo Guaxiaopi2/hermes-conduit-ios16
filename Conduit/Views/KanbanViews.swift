@@ -815,7 +815,7 @@ struct KanbanView: View {
         // inset rectangle over the drawer's own.
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .readsWindowFold($boardFold)
-        .onGeometryChange(for: CGFloat.self) { proxy in
+        .onGeometryChangeCompat(for: CGFloat.self) { proxy in
             proxy.size.width
         } action: { width in
             if abs(width - boardWidth) > 0.5 { boardWidth = width }
@@ -1217,12 +1217,8 @@ struct KanbanView: View {
                             bookPage(page, book: book)
                         }
                     }
-                    .scrollTargetLayout()
                     .padding(.bottom, 14)
                 }
-                .scrollTargetBehavior(.paging)
-                .scrollPosition(id: $scrolledColumn, anchor: .leading)
-                .scrollBounceBehavior(.basedOnSize, axes: .vertical)
             } else {
                 ScrollView(.horizontal, showsIndicators: false) {
                     // Eager: eight-odd lanes, every one laid out and in the
@@ -1233,14 +1229,10 @@ struct KanbanView: View {
                                 .id(column.name)
                         }
                     }
-                    .scrollTargetLayout()
                     .padding(.horizontal, layout == nil ? 2 : 0)
                     .padding(.bottom, 14)
                 }
-                .scrollTargetBehavior(.viewAligned)
-                .scrollPosition(id: $scrolledColumn, anchor: .leading)
                 // Sideways only, whatever a column holds.
-                .scrollBounceBehavior(.basedOnSize, axes: .vertical)
             }
         }
         // Folding to a book or opening flat keeps the lane in view: as a

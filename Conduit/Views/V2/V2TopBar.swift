@@ -191,7 +191,7 @@ struct V2LegacyEdgeBar<Bar: View>: ViewModifier {
             .safeAreaInset(edge: edge, spacing: 0) {
                 // A stack, so an empty bar still reports its frame.
                 VStack(spacing: 0) { bar }
-                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
+                    .onGeometryChangeCompat(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
                         barFrame = frame
                     }
             }
@@ -373,10 +373,8 @@ struct V2ProfileStrip: View {
                     chips(order)
                         .padding(.horizontal, edgeBleed)
                 }
-                .scrollClipDisabled()
                 // Too few to fill the row: they start at the leading edge
                 // instead of centering.
-                .defaultScrollAnchor(.leading)
                 .mask { edgeFade }
                 .padding(.horizontal, -edgeBleed)
                 // A new strip (launch, or the bar turning to two rows)

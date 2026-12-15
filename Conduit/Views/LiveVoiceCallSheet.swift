@@ -131,7 +131,6 @@ struct LiveVoiceCallSheet: View {
                 } else if dynamicTypeSize >= .xxLarge {
                     // Large text can outgrow a small screen.
                     ScrollView { stage }
-                        .scrollBounceBehavior(.basedOnSize)
                 } else {
                     stage
                 }
@@ -366,8 +365,6 @@ struct LiveVoiceCallSheet: View {
                         .padding(.top, 12)
                         .padding(.bottom, 8)
                 }
-                .scrollBounceBehavior(.basedOnSize)
-                .defaultScrollAnchor(.bottom)
                 .padding(.top, 6)
                 .frame(minHeight: 72, maxHeight: .infinity)
             } else {
@@ -502,7 +499,6 @@ struct LiveVoiceCallSheet: View {
                 .padding(.horizontal, 16)
                 .padding(.vertical, 8)
             }
-            .defaultScrollAnchor(.bottom)
         }
         .transition(.opacity)
     }
@@ -1327,7 +1323,7 @@ struct LiveVoiceCallButtonRowFit: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+            .onGeometryChangeCompat(for: CGFloat.self) { $0.size.width } action: { width = $0 }
             .environment(\.liveVoiceCallButtonSlotWidth, width > 0 && slots > 0 ? width / CGFloat(slots) : nil)
     }
 }

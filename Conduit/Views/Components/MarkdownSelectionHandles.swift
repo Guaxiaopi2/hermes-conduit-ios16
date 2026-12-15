@@ -250,12 +250,7 @@ final class MarkdownSelectionHandleContainerView: UIView, UIGestureRecognizerDel
         // Liquid Glass on iOS 26, adaptive thick material on older systems;
         // both read correctly in light and dark mode with label-colored
         // content, like the system edit menu.
-        let pillEffect: UIVisualEffect
-        if #available(iOS 26.0, *) {
-            pillEffect = UIGlassEffect()
-        } else {
-            pillEffect = UIBlurEffect(style: .systemThickMaterial)
-        }
+        let pillEffect: UIVisualEffect = UIBlurEffect(style: .systemThickMaterial)
         let pillBackdrop = UIVisualEffectView(effect: pillEffect)
         pillBackdrop.isUserInteractionEnabled = false
         pillBackdrop.layer.cornerRadius = 18

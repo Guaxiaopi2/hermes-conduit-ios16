@@ -468,7 +468,7 @@ struct LiveVoiceWaitingPanel: View {
         if scrollsWhenTall {
             ScrollView {
                 card
-                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
+                    .onGeometryChangeCompat(for: CGFloat.self) { $0.size.height } action: { height in
                         var transaction = Transaction()
                         transaction.disablesAnimations = true
                         withTransaction(transaction) {
@@ -476,7 +476,6 @@ struct LiveVoiceWaitingPanel: View {
                         }
                     }
             }
-            .scrollBounceBehavior(.basedOnSize)
             .frame(maxHeight: contentHeight > 0 ? contentHeight : Self.initialScrollMaxHeight)
         } else {
             card

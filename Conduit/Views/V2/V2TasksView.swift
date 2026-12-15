@@ -96,7 +96,7 @@ struct V2TasksView: View {
                 Rectangle()
                     .padding(.vertical, -2000)
             }
-            .onGeometryChange(for: CGFloat.self) { proxy in
+            .onGeometryChangeCompat(for: CGFloat.self) { proxy in
                 proxy.size.width
             } action: { width in
                 if abs(width - pageWidth) > 0.5 { pageWidth = width }

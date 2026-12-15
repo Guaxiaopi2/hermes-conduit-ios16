@@ -1913,7 +1913,6 @@ struct ComposerBar: View {
         HStack(spacing: 6) {
             Image(systemName: actionSymbol)
                 .font(.system(size: looksStopOnly ? 12 : 14, weight: .semibold))
-                .contentTransition(.symbolEffect(.replace))
             if let actionTitle {
                 Text(actionTitle)
                     .scaledFont(.caption.weight(.semibold))
@@ -1992,7 +1991,6 @@ struct ComposerBar: View {
                         Image(systemName: approvalMode.symbol)
                             .scaledFont(.caption2.weight(.bold))
                             .foregroundStyle(approvalMode == .off ? AnyShapeStyle(Self.yoloAmber) : AnyShapeStyle(HierarchicalShapeStyle.secondary))
-                            .contentTransition(.symbolEffect(.replace))
                             .accessibilityHidden(true)
                     }
                     Text(chat.chatRuntimeState.model.isEmpty ? AppLocalization.string("Model") : chat.chatRuntimeState.model)
@@ -2427,8 +2425,6 @@ struct ComposerBar: View {
                 .foregroundStyle(isCapturing ? Color.red : (looksAvailable ? Color.primary : Color.secondary))
                 // Pulses from the tap, so a start still waiting on
                 // permission or the microphone shows it's in flight.
-                .symbolEffect(.pulse, isActive: isActive && !reduceMotion)
-                .contentTransition(.symbolEffect(.replace))
                 .frame(width: Self.controlSize, height: Self.controlSize)
                 .conduitGlassControl(
                     cornerRadius: Self.controlSize / 2,
@@ -3944,11 +3940,7 @@ struct ComposerSettledLook: Equatable {
 extension View {
     @ViewBuilder
     func composerGlassID(_ id: String, in namespace: Namespace.ID?) -> some View {
-        if #available(iOS 26.0, *), let namespace {
-            self.glassEffectID(id, in: namespace)
-        } else {
-            self
-        }
+        self
     }
 }
 

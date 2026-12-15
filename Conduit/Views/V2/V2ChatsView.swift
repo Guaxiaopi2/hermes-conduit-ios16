@@ -4287,17 +4287,6 @@ struct V2SectionListRecovery: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .onScrollPhaseChange { _, phase in
-                moving = phase != .idle
-            }
-            .onScrollGeometryChange(for: Bool.self) { geometry in
-                ChatListSectionToggle.restsPastEnd(
-                    visibleMinY: geometry.visibleRect.minY,
-                    contentHeight: geometry.contentSize.height
-                )
-            } action: { _, past in
-                pastEnd = past
-            }
             // A list that clamps itself does so within a frame or a
             // slide: only one still past its end after that is built
             // again.

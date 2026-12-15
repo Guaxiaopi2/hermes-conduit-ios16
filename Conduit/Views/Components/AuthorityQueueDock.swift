@@ -67,9 +67,8 @@ struct AuthorityQueueDock: View {
                         if expanded {
                             ScrollView {
                                 AuthorityQueueRows(store: store, appState: appState, keptChat: keptChat, editing: startEditing)
-                                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { rowsHeight = $0 }
+                                    .onGeometryChangeCompat(for: CGFloat.self) { $0.size.height } action: { rowsHeight = $0 }
                             }
-                            .scrollBounceBehavior(.basedOnSize)
                             .frame(height: min(rowsHeight, Self.maxRowsHeight))
                             .transition(.opacity)
                         }

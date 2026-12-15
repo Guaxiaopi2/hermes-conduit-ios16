@@ -729,10 +729,7 @@ struct RichPlacesCarousel: View {
                         .buttonStyle(.plain)
                     }
                 }
-                .scrollTargetLayout()
             }
-            .scrollTargetBehavior(.viewAligned)
-            .scrollClipDisabled()
         }
         .sheet(item: $opened) { place in
             NavigationStack {

@@ -53,7 +53,6 @@ struct LiveVoiceConsentPanel: View {
             .padding(24)
             .frame(maxWidth: .infinity)
         }
-        .scrollBounceBehavior(.basedOnSize)
     }
 }
 

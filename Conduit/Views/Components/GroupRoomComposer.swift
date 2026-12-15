@@ -630,8 +630,6 @@ struct GroupRoomComposer: View {
             Image(systemName: isCapturing ? "mic.fill" : "mic")
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(isCapturing ? Color.red : (canDictate ? Color.primary : Color.secondary))
-                .symbolEffect(.pulse, isActive: isDictationActive && !reduceMotion)
-                .contentTransition(.symbolEffect(.replace))
                 .frame(width: controlSize, height: controlSize)
                 .conduitGlassControl(
                     cornerRadius: controlSize / 2,

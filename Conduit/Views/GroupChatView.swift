@@ -513,7 +513,6 @@ struct GroupChatView: View {
                 // deck under a laptop's crease, a lone one too, in the room
                 // over the composer.
                 ScrollView { cards }
-                    .scrollBounceBehavior(.basedOnSize)
                     .frame(maxHeight: foldDeck == nil ? Self.approvalsStripMaximum : .infinity)
             }
         }
@@ -1301,7 +1300,6 @@ struct GroupRoomStatusStrip: View {
                 .padding(.horizontal, 12)
                 .padding(.vertical, 2)
             }
-            .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
             .animation(ConduitMotion.ease(reduceMotion: reduceMotion), value: statuses)
             .accessibilityElement(children: .contain)
             .accessibilityLabel(AppLocalization.string("Members", table: .rooms))

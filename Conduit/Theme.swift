@@ -843,20 +843,12 @@ extension View {
         tint: Color = .clear,
         interactive: Bool = false
     ) -> some View {
-        if #available(iOS 26.0, *) {
-            if interactive {
-                self.glassEffect(.regular.tint(tint).interactive(), in: .rect(cornerRadius: cornerRadius))
-            } else {
-                self.glassEffect(.regular.tint(tint), in: .rect(cornerRadius: cornerRadius))
+        self
+            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                    .strokeBorder(Color.white.opacity(0.14), lineWidth: 1)
             }
-        } else {
-            self
-                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
-                .overlay {
-                    RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                        .strokeBorder(Color.white.opacity(0.14), lineWidth: 1)
-                }
-        }
     }
 
     @ViewBuilder
@@ -866,29 +858,15 @@ extension View {
         prominent: Bool = false,
         interactive: Bool = true
     ) -> some View {
-        if #available(iOS 26.0, *) {
-            if interactive {
-                self.glassEffect(
-                    .regular.tint(prominent ? tint.opacity(0.88) : tint).interactive(),
-                    in: .rect(cornerRadius: cornerRadius)
-                )
-            } else {
-                self.glassEffect(
-                    .regular.tint(prominent ? tint.opacity(0.88) : tint),
-                    in: .rect(cornerRadius: cornerRadius)
-                )
+        self
+            .background(
+                prominent ? tint.opacity(0.92) : Color.conduitSurface.opacity(0.78),
+                in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+            )
+            .overlay {
+                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                    .strokeBorder(Color.white.opacity(0.16), lineWidth: 1)
             }
-        } else {
-            self
-                .background(
-                    prominent ? tint.opacity(0.92) : Color.conduitSurface.opacity(0.78),
-                    in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                )
-                .overlay {
-                    RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                        .strokeBorder(Color.white.opacity(0.16), lineWidth: 1)
-                }
-        }
     }
 }
 

@@ -122,7 +122,7 @@ struct CombinedDashboardBotPortrait: View {
             Button(action: open) {
                 face(size: portraitSize, animated: animates)
                 // Where a merge's hold counts (BotDragPayload.mergeZone).
-                .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(BotPortraitCellSpace.name)) } action: { faceFrame = $0 }
+                .onGeometryChangeCompat(for: CGRect.self) { $0.frame(in: .named(BotPortraitCellSpace.name)) } action: { faceFrame = $0 }
                 .padding(4)
                 // Keyed apart from this dashboard's bots, which may share
                 // its name; once its dashboard is on screen it is one of
@@ -197,7 +197,7 @@ struct CombinedDashboardBotPortrait: View {
             }
         }
         .coordinateSpace(name: BotPortraitCellSpace.name)
-        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { cellInWindow = $0 }
+        .onGeometryChangeCompat(for: CGRect.self) { $0.frame(in: .global) } action: { cellInWindow = $0 }
         .onDrop(of: [UTType.text], delegate: LiftedBotDrop(
             entered: beginTargeting,
             exited: endTargeting,

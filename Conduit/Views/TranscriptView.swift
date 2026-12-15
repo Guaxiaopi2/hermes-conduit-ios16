@@ -1059,7 +1059,7 @@ struct TranscriptCellRoot: View {
             VStack(spacing: 0) { content }
                 .frame(maxWidth: .infinity)
                 .padding(.top, TranscriptLayout.rowGap)
-                .onGeometryChange(for: CGSize.self) { proxy in
+                .onGeometryChangeCompat(for: CGSize.self) { proxy in
                     proxy.size
                 } action: { size in
                     MainActor.assumeIsolated { resized(size) }

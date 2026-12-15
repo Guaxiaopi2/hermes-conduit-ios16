@@ -598,12 +598,6 @@ struct ModelPickerView: View {
                 .submitLabel(.done)
                 .focused($searchFocused)
                 .onSubmit { pickHighlightedMatch() }
-                .onKeyPress(.downArrow) { moveHighlight(1) }
-                .onKeyPress(.upArrow) { moveHighlight(-1) }
-                .onKeyPress(.escape) {
-                    dismiss()
-                    return .handled
-                }
             if !searchQuery.isEmpty {
                 Button {
                     searchQuery = ""

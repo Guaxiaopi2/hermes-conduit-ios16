@@ -281,7 +281,6 @@ private struct PulseWidgetView: View {
             buttons(card, snapshot: snapshot, offersDoIt: false)
                 .layoutPriority(1)
         }
-        .invalidatableContent()
     }
 
     private func row(_ card: PulseWidgetCard, snapshot: PulseWidgetSnapshot) -> some View {
@@ -290,7 +289,6 @@ private struct PulseWidgetView: View {
             words(card, snapshot: snapshot, headlineLines: large ? 2 : 1, sentenceLines: large ? 2 : 1)
             buttons(card, snapshot: snapshot)
         }
-        .invalidatableContent()
     }
 
     private func buttons(_ card: PulseWidgetCard, snapshot: PulseWidgetSnapshot, offersDoIt: Bool = true) -> some View {

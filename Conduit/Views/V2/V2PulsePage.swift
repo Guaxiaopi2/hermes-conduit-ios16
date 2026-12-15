@@ -634,7 +634,6 @@ struct V2PulsePage: View {
                                             VStack(alignment: .leading, spacing: 0) { briefRows(brief, wide: true) }
                                         }
                                     }
-                                    .containerRelativeFrame(.horizontal) { width, _ in max(0, (width - 32 - 32) / 3) }
                                 }
                                 VStack(alignment: .leading, spacing: 12) {
                                     let columns = briefs.isEmpty ? 3 : 2
@@ -699,7 +698,7 @@ struct V2PulsePage: View {
                     .scrollContentBackground(.hidden)
                 }
             }
-            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { pageWidth = $0 }
+            .onGeometryChangeCompat(for: CGFloat.self) { $0.size.width } action: { pageWidth = $0 }
             // A filter whose last card went is cleared, so a card under it
             // coming back later doesn't pick it again and hide the rest.
             .onChangeCompat(of: picked == nil && pulseFilter != nil) { _, gone in
@@ -775,7 +774,6 @@ struct V2PulsePage: View {
             .background(Capsule().fill(.thinMaterial))
             .overlay(Capsule().strokeBorder(Color.white.opacity(0.14), lineWidth: 1))
         }
-        .scrollClipDisabled()
         .accessibilityIdentifier("pulse.filters")
     }
 

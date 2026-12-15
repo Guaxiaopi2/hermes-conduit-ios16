@@ -357,7 +357,7 @@ struct MainView: View {
             // Each banner takes no room while it has nothing to say: any
             // height means one is over the main screen, and tips wait
             // (TipQueue).
-            .onGeometryChange(for: Bool.self) { $0.size.height > 0.5 } action: { shown in
+            .onGeometryChangeCompat(for: Bool.self) { $0.size.height > 0.5 } action: { shown in
                 bannerOverMainScreen = shown
             }
         }
@@ -374,7 +374,6 @@ struct MainView: View {
             ModelPickerView()
                 .environment(\.conduitBackgroundOwner, appState.conversationBackgroundOwner)
                 .foldAwareDetents([.medium, .large])
-                .presentationBackground(.clear)
                 .presentationDragIndicator(.visible)
                 .environmentObject(appState)
         }
@@ -983,7 +982,7 @@ struct MainView: View {
     private var windowWidthReader: some View {
         GeometryReader { proxy in
             Color.clear.preference(key: MainViewWindowWidthKey.self, value: proxy.size.width)
-                .onGeometryChange(for: WindowSideInsets.self) { WindowSideInsets($0.safeAreaInsets, width: $0.size.width) } action: { insets in
+                .onGeometryChangeCompat(for: WindowSideInsets.self) { WindowSideInsets($0.safeAreaInsets, width: $0.size.width) } action: { insets in
                     if windowSideInsets != insets { windowSideInsets = insets }
                 }
         }

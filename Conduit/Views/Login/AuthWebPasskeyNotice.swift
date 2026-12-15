@@ -229,7 +229,6 @@ struct AuthWebPasskeyNotice: View {
                 .accessibilityHidden(true)
             CappedHeight(maxHeight: max(maxTextHeight, 80)) {
                 ScrollView { text }
-                    .scrollBounceBehavior(.basedOnSize)
             }
             Button {
                 Haptics.selection()

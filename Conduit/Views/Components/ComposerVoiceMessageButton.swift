@@ -141,10 +141,8 @@ struct ComposerVoiceMessageButton: View {
                 Image(systemName: ChatVoiceButtonAction.voiceMessage.symbol)
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(isRecordingHeld ? Color.red : (looksAvailable ? Color.primary : Color.secondary))
-                    .symbolEffect(.pulse, isActive: isRecordingHeld && !reduceMotion)
             }
         }
-        .contentTransition(.symbolEffect(.replace))
         .frame(width: ComposerBar.controlSize, height: ComposerBar.controlSize)
         .conduitGlassControl(
             cornerRadius: ComposerBar.controlSize / 2,

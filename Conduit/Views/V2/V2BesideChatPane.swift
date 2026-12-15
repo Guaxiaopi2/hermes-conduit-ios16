@@ -430,7 +430,6 @@ private struct V2BesideChatRows: View {
             // Nothing here acts on its chat: Swap opens it to act on.
             .allowsHitTesting(false)
         }
-        .defaultScrollAnchor(.bottom)
         .chatRowsBeside(profile: chat.profile, isBusy: isRunning, boards: boards)
     }
 }

@@ -1545,7 +1545,7 @@ struct BotPortraitCell<MenuContent: View>: View {
         // A move, not a copy, so the bot in hand shows no +; the face it's
         // over swells for a merge instead (LiftedBotDrop).
         .coordinateSpace(name: BotPortraitCellSpace.name)
-        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { cellInWindow = $0 }
+        .onGeometryChangeCompat(for: CGRect.self) { $0.frame(in: .global) } action: { cellInWindow = $0 }
         .onDrop(of: [UTType.text], delegate: LiftedBotDrop(
             entered: { if onDrop != nil { beginTargeting() } },
             exited: { if onDrop != nil { endTargeting() } },
@@ -1742,7 +1742,7 @@ struct BotPortraitCell<MenuContent: View>: View {
             // Where its face flies from when it joins a room being started.
             .anchorPreference(key: BotsHomeAnchorKey.self, value: .bounds) { [BotsHomeAnchorKey.bot(bot.name): $0] }
             // Where a merge's hold counts (BotDragPayload.mergeZone).
-            .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(BotPortraitCellSpace.name)) } action: { faceFrame = $0 }
+            .onGeometryChangeCompat(for: CGRect.self) { $0.frame(in: .named(BotPortraitCellSpace.name)) } action: { faceFrame = $0 }
             .padding(4)
             .modifier(BotZoomSource(name: bot.name))
             .modifier(BotPortraitMotion(
@@ -1828,14 +1828,6 @@ struct BotPortraitCell<MenuContent: View>: View {
                     BotNeedsYouBadge(count: count)
                         // One small nudge when it first shows, and when more
                         // comes to need the user.
-                        .keyframeAnimator(initialValue: CGFloat(1), trigger: count) { badge, scale in
-                            badge.scaleEffect(reduceMotion ? 1 : scale)
-                        } keyframes: { _ in
-                            KeyframeTrack {
-                                SpringKeyframe(1.25, duration: 0.15)
-                                SpringKeyframe(1, duration: 0.3)
-                            }
-                        }
                         .offset(x: 2, y: -2)
                 }
             }
@@ -2499,28 +2491,7 @@ struct BotZoomSource: ViewModifier {
     func body(content: Content) -> some View {
         // Read here, where SwiftUI follows it, not in the source's closure.
         let style = BotFaceStyleSetting.shared.style
-        if let namespace, let name, !reduceMotion {
-            // The source is a copy behind the portrait, not the portrait:
-            // iOS hides a zoom's source while it runs, and on a phone a
-            // source sometimes stayed hidden afterwards, leaving empty rings
-            // on Bots Home (build 248). The copy draws the same picture, so
-            // the chat still grows out of it.
-            content.background {
-                GeometryReader { proxy in
-                    content
-                        .frame(width: proxy.size.width, height: proxy.size.height)
-                        .matchedTransitionSource(id: name, in: namespace) { source in
-                            // Only a RoundedRectangle may clip a source: the
-                            // face shape's own corner (half the side is a circle).
-                            source.clipShape(RoundedRectangle(
-                                cornerRadius: style.cornerRadius(side: min(proxy.size.width, proxy.size.height)),
-                                style: style.cornerStyle))
-                        }
-                }
-            }
-        } else {
-            content
-        }
+        content
     }
 }
 
@@ -2552,7 +2523,6 @@ struct BotZoomDestination: ViewModifier {
         Group {
             if let source = armed ?? held {
                 content
-                    .navigationTransition(.zoom(sourceID: source, in: namespace))
                     .environment(\.botChatZoomed, true)
             } else {
                 content

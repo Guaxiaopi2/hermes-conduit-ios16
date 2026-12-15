@@ -468,9 +468,8 @@ struct ChatView: View {
                 ChatWaitingCard(message: message)
                     .padding(.horizontal, 16)
                     .padding(.vertical, 12)
-                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { deckCardHeight = $0 }
+                    .onGeometryChangeCompat(for: CGFloat.self) { $0.size.height } action: { deckCardHeight = $0 }
             }
-            .scrollBounceBehavior(.basedOnSize)
             .frame(height: foldDeck == nil ? min(deckCardHeight, Self.cardOutOfDeckMaximum) : nil)
             .frame(maxHeight: foldDeck == nil ? nil : .infinity, alignment: .top)
             // Out of the deck (the keyboard up) it sits over the transcript,
@@ -5468,9 +5467,7 @@ struct ApprovalCommandBox<Content: View>: View {
             ScrollView(.vertical) {
                 content()
             }
-            .scrollBounceBehavior(.basedOnSize, axes: .vertical)
             .scrollIndicators(.visible)
-            .scrollIndicatorsFlash(onAppear: true)
         }
     }
 }
