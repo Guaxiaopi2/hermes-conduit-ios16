@@ -354,7 +354,9 @@ final class LocationPushService: NSObject, CLLocationPushServiceExtension, CLLoc
         let manager = CLLocationManager()
         // iOS 18 lets an extension use location only inside a
         // session for the authorization the app holds.
-        self.serviceSession = CLServiceSession(authorization: .always)
+        if #available(iOS 18.0, *) {
+            self.serviceSession = CLServiceSession(authorization: .always)
+        }
         manager.delegate = self
         manager.desiredAccuracy = precision == .precise ? kCLLocationAccuracyNearestTenMeters : kCLLocationAccuracyHundredMeters
         self.manager = manager

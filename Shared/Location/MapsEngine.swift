@@ -537,8 +537,10 @@ private final class MapsRun {
         if let url = item.url, let scheme = url.scheme?.lowercased(), scheme == "https" || scheme == "http" {
             json["url"] = String(url.absoluteString.prefix(300))
         }
-        if let identifier = item.identifier {
-            json["place_id"] = String(identifier.rawValue.prefix(200))
+        if #available(iOS 18.0, *) {
+            if let identifier = item.identifier {
+                json["place_id"] = String(identifier.rawValue.prefix(200))
+            }
         }
         if let zone = item.timeZone?.identifier { json["time_zone"] = zone }
         if let origin {
@@ -879,18 +881,22 @@ enum MapsKit {
     }
 
     static func item(placeID: String) async throws -> MKMapItem {
-        let identifier: MKMapItem.Identifier? = MKMapItem.Identifier(rawValue: placeID)
-        guard let identifier else { throw MapsFailure.notFound("That place id isn't one Apple Maps knows.") }
-        let request = MKMapItemRequest(mapItemIdentifier: identifier)
-        return try await call(stop: { request.cancel() }) { done in
-            request.getMapItem { item, error in
-                withExtendedLifetime(request) {}
-                if let item {
-                    done(.success(item))
-                } else {
-                    done(.failure(error ?? MapsFailure.notFound()))
+        if #available(iOS 18.0, *) {
+            let identifier: MKMapItem.Identifier? = MKMapItem.Identifier(rawValue: placeID)
+            guard let identifier else { throw MapsFailure.notFound("That place id isn't one Apple Maps knows.") }
+            let request = MKMapItemRequest(mapItemIdentifier: identifier)
+            return try await call(stop: { request.cancel() }) { done in
+                request.getMapItem { item, error in
+                    withExtendedLifetime(request) {}
+                    if let item {
+                        done(.success(item))
+                    } else {
+                        done(.failure(error ?? MapsFailure.notFound()))
+                    }
                 }
             }
+        } else {
+            throw MapsFailure.notFound("That place id isn't one Apple Maps knows.")
         }
     }
 
