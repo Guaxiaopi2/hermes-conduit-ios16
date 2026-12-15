@@ -274,7 +274,7 @@ struct PinnedRepliesSheet: View {
                     if sections.isEmpty {
                         // This chat's last pin gone while others remain.
                         let thisChatOnly = showsScope && scope == .thisChat && !all.isEmpty
-                        ContentUnavailableView(
+                        CompatContentUnavailableView(
                             thisChatOnly
                                 ? AppLocalization.string("No pins in this chat", table: .chat)
                                 : AppLocalization.string("No pinned replies", table: .chat),

@@ -76,7 +76,7 @@ struct KanbanOrchestrationSettingsSheet: View {
         NavigationStack {
             Group {
                 if store.orchestration == nil {
-                    ContentUnavailableView(
+                    CompatContentUnavailableView(
                         "Orchestration Settings Unavailable",
                         systemImage: "slider.horizontal.3",
                         description: Text("Load a Kanban board to read the server's orchestration settings.")

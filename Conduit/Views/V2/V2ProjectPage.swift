@@ -187,7 +187,7 @@ struct V2ProjectPage: View {
                         .listRowBackground(Color.clear)
                         .listRowSeparator(.hidden)
                 } else if detail != nil, lanes.allSatisfy({ $0.sessions.isEmpty }) {
-                    ContentUnavailableView {
+                    CompatContentUnavailableView {
                         Label("No Conversations", systemImage: "tray")
                     } description: {
                         Text("This project does not have any conversations yet.")
@@ -206,7 +206,7 @@ struct V2ProjectPage: View {
                         laneRows(lane)
                     }
                 } else {
-                    ContentUnavailableView {
+                    CompatContentUnavailableView {
                         Label("Conversations unavailable", systemImage: "exclamationmark.triangle")
                     } description: {
                         Text("Couldn't load this project's conversations.")

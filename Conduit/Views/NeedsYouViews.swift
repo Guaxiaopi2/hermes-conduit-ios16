@@ -177,7 +177,7 @@ struct NeedsYouSheet: View {
                 ConduitBackdrop()
                 List {
                     if store.everyItem.isEmpty {
-                        ContentUnavailableView(
+                        CompatContentUnavailableView(
                             AppLocalization.string("Nothing needs you", table: .chat),
                             systemImage: "checkmark.circle",
                             description: Text(AppLocalization.string("When Hermes waits on your approval or answer in any chat, it shows here.", table: .chat))

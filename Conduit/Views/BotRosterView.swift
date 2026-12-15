@@ -2512,7 +2512,7 @@ struct BotRosterView: View {
             ProgressView(AppLocalization.string("Loading bots…", table: .bots))
                 .frame(maxWidth: .infinity, minHeight: 140)
         case .gatewayUnsupported:
-            ContentUnavailableView {
+            CompatContentUnavailableView {
                 Label(
                     Self.updateHermesForBotMode,
                     systemImage: "arrow.triangle.2.circlepath.trianglebadge.exclamationmark"
@@ -2526,7 +2526,7 @@ struct BotRosterView: View {
             }
         case .failed(let message):
             if appState.shownBotRoster.isEmpty {
-                ContentUnavailableView {
+                CompatContentUnavailableView {
                     Label(
                         AppLocalization.string("Could not load bots."),
                         systemImage: "exclamationmark.triangle"
@@ -2542,7 +2542,7 @@ struct BotRosterView: View {
                 // Everything loaded earlier is meta-hidden: the user can't
                 // see any bot, but the refresh failure must still surface —
                 // it may be transient (or a bot was un-hidden server-side).
-                ContentUnavailableView {
+                CompatContentUnavailableView {
                     Label(
                         AppLocalization.string("Could not refresh bots."),
                         systemImage: "exclamationmark.triangle"
@@ -2556,7 +2556,7 @@ struct BotRosterView: View {
                 }
             }
         case .available:
-            ContentUnavailableView {
+            CompatContentUnavailableView {
                 Label(
                     AppLocalization.string("No Bots Yet", table: .bots),
                     systemImage: "person.2"

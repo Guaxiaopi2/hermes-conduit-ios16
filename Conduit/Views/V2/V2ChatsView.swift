@@ -2987,7 +2987,7 @@ struct V2ChatsView: View {
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
             } else if displayedProjects.isEmpty && !isSearching && loadFailed {
-                ContentUnavailableView {
+                CompatContentUnavailableView {
                     Label(AppLocalization.string("Couldn’t Load Projects", table: .chat), systemImage: "exclamationmark.triangle")
                 } description: {
                     Text(AppLocalization.string("Hermes didn’t answer. Pull down or try again.", table: .chat))
@@ -2999,7 +2999,7 @@ struct V2ChatsView: View {
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)
             } else if displayedProjects.isEmpty && !(isSearching && !pinned.isEmpty) {
-                ContentUnavailableView {
+                CompatContentUnavailableView {
                     Label(isSearching ? AppLocalization.string("No Matching Projects", table: .chat) : AppLocalization.string("No Projects", table: .chat),
                           systemImage: "folder")
                 } description: {

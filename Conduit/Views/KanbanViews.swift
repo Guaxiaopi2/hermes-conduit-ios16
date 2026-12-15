@@ -744,7 +744,7 @@ struct KanbanView: View {
             } else if let errorMessage = store.errorMessage, store.board == nil {
                 // The poll reads again on its own; Try Again doesn't wait
                 // for it (issue 2719).
-                ContentUnavailableView {
+                CompatContentUnavailableView {
                     Label("Kanban Unavailable", systemImage: "rectangle.3.group")
                 } description: {
                     Text(errorMessage)
@@ -759,7 +759,7 @@ struct KanbanView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if store.board != nil {
                 if visibleColumns.isEmpty {
-                    ContentUnavailableView("No Columns", systemImage: "rectangle.3.group")
+                    CompatContentUnavailableView("No Columns", systemImage: "rectangle.3.group")
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
                     laneBoard
@@ -806,7 +806,7 @@ struct KanbanView: View {
                         }
                 }
             } else {
-                ContentUnavailableView("No Board", systemImage: "rectangle.3.group")
+                CompatContentUnavailableView("No Board", systemImage: "rectangle.3.group")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }

@@ -570,7 +570,7 @@ struct V2FeedReportsPage: View {
     @ViewBuilder
     private var content: some View {
         if reports.isEmpty, case .failed(let message) = phase {
-            ContentUnavailableView {
+            CompatContentUnavailableView {
                 Label(AppLocalization.string("Reports couldn't load"), systemImage: "exclamationmark.triangle")
             } description: {
                 Text(verbatim: message)
@@ -581,7 +581,7 @@ struct V2FeedReportsPage: View {
             ProgressView()
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else if reports.isEmpty {
-            ContentUnavailableView {
+            CompatContentUnavailableView {
                 Label(scope == .allUnread || unreadOnly ? AppLocalization.string("All caught up")
                         : AppLocalization.string("No reports yet"),
                       systemImage: "tray")

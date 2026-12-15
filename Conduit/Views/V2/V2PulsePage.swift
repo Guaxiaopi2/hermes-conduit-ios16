@@ -569,7 +569,7 @@ struct V2PulsePage: View {
                             .foregroundStyle(.red)
                             .padding(.horizontal, 20)
                     }
-                    ContentUnavailableView {
+                    CompatContentUnavailableView {
                         Label(AppLocalization.string("Nothing yet", table: .pulse), systemImage: "waveform.path.ecg")
                     } description: {
                         Text("Your reports, your morning brief and the news on what Hermes promised to check land here.")
@@ -586,7 +586,7 @@ struct V2PulsePage: View {
                 cardList(page)
             }
         } else if let loadError {
-            ContentUnavailableView {
+            CompatContentUnavailableView {
                 Label(AppLocalization.string("Couldn't read Pulse", table: .pulse), systemImage: "exclamationmark.triangle")
             } description: {
                 Text(verbatim: loadError)

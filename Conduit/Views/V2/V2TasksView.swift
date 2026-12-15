@@ -251,7 +251,7 @@ struct V2ScheduledList: View {
             if all.isEmpty && !appState.cronJobsLoading {
                 let empty = CronJobFilter.emptyState(filter: .all, hasJobs: false, isSearching: false)
                 ScrollView {
-                    ContentUnavailableView {
+                    CompatContentUnavailableView {
                         Label(empty.title, systemImage: "clock")
                     } description: {
                         Text(empty.description)

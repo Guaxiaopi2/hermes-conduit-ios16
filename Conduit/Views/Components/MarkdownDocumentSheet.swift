@@ -442,7 +442,7 @@ struct ConfigurationFileNotice: View {
     let reveal: () -> Void
 
     var body: some View {
-        ContentUnavailableView {
+        CompatContentUnavailableView {
             Label(AppLocalization.string("Contents Hidden", table: .chat), systemImage: "eye.slash")
         } actions: {
             Button(AppLocalization.string("Reveal Contents", table: .chat), action: reveal)
@@ -452,7 +452,7 @@ struct ConfigurationFileNotice: View {
 
 struct WorkspaceEnvironmentFileNotice: View {
     var body: some View {
-        ContentUnavailableView {
+        CompatContentUnavailableView {
             Label(AppLocalization.string("Couldn't open this file"), systemImage: "lock")
         } description: {
             Text(AppLocalization.string("Hermes protects environment files. For a Hermes provider or tool key, use its settings in Conduit.", table: .chat))

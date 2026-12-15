@@ -184,7 +184,7 @@ struct PastedTextSheet: View {
         NavigationStack {
             Group {
                 if unreadable {
-                    ContentUnavailableView {
+                    CompatContentUnavailableView {
                         Label(AppLocalization.string("Conduit couldn't read the pasted text.", table: .chat), systemImage: "doc.text")
                     }
                 } else if original == nil {

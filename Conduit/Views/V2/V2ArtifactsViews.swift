@@ -136,7 +136,7 @@ struct ChatArtifactsContent: View {
             switch tab {
             case .made:
                 if sessionIDs.isEmpty {
-                    ContentUnavailableView {
+                    CompatContentUnavailableView {
                         Label("No Artifacts Yet", systemImage: "square.grid.2x2")
                     } description: {
                         Text("Files, pages and links from this chat show up here once Hermes has saved it.")
@@ -707,7 +707,7 @@ private struct ArtifactsList: View {
                 symbol: "arrow.down.circle"
             )
         } else if items.isEmpty, let savedFailure {
-            ContentUnavailableView {
+            CompatContentUnavailableView {
                 Label("Saved artifacts couldn't load", systemImage: "exclamationmark.triangle")
             } description: {
                 Text(verbatim: savedFailure)
@@ -773,7 +773,7 @@ private struct ArtifactsList: View {
 
     private func unavailable(title: Text, detail: Text, symbol: String, retry: Bool = false,
                              showMissingAction: Bool = false) -> some View {
-        ContentUnavailableView {
+        CompatContentUnavailableView {
             Label { title } icon: { Image(systemName: symbol) }
         } description: {
             detail

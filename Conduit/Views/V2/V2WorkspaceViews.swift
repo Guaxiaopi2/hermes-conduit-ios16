@@ -600,7 +600,7 @@ struct WorkspaceFolderView: View {
     }
 
     private func unavailable(title: Text, detail: Text, symbol: String, retry: Bool = false) -> some View {
-        ContentUnavailableView {
+        CompatContentUnavailableView {
             Label { title } icon: { Image(systemName: symbol) }
         } description: {
             detail
@@ -1671,20 +1671,20 @@ struct WorkspaceFileSheet: View {
             ProgressView(AppLocalization.string("Loading…"))
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else if let error = explorer.previewError {
-            ContentUnavailableView {
+            CompatContentUnavailableView {
                 Label(AppLocalization.string("Couldn't open this file"), systemImage: "exclamationmark.triangle")
             } description: {
                 Text(verbatim: error)
             }
         } else if let preview = explorer.preview {
             if !preview.binary && preview.resolvedPath == nil {
-                ContentUnavailableView {
+                CompatContentUnavailableView {
                     Label(AppLocalization.string("Couldn't open this file"), systemImage: "exclamationmark.triangle")
                 } description: {
                     Text("Hermes didn't say which file this is. Tap Refresh to try again.")
                 }
             } else if preview.binary {
-                ContentUnavailableView {
+                CompatContentUnavailableView {
                     Label(AppLocalization.string("Not a text file", table: .chat), systemImage: "doc.fill")
                 } description: {
                     Text("Use Share or Save from the file's menu to open it in another app.")

@@ -169,13 +169,13 @@ private struct BotScreenContent: View {
             ProgressView()
                 .frame(maxWidth: .infinity, minHeight: 200)
         case .unsupported:
-            ContentUnavailableView(
+            CompatContentUnavailableView(
                 AppLocalization.string("No screen on this host", table: .bots),
                 systemImage: "display.trianglebadge.exclamationmark",
                 description: Text(AppLocalization.string("A bot's screen needs Hermes on a Linux host and a recent Hermes.", table: .bots))
             )
         case .failed(let reason):
-            ContentUnavailableView {
+            CompatContentUnavailableView {
                 Label(AppLocalization.string("Couldn't read the screen", table: .bots), systemImage: "exclamationmark.triangle")
             } description: {
                 Text(reason)

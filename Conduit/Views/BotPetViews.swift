@@ -179,7 +179,7 @@ private struct PetGallerySheet: View {
                 if let gallery {
                     let shown = gallery.ranked(query)
                     if gallery.pets.isEmpty {
-                        ContentUnavailableView(
+                        CompatContentUnavailableView(
                             AppLocalization.string("No Pets Yet", table: .bots),
                             systemImage: "pawprint",
                             description: Text(AppLocalization.string("This Hermes has no pets to pick from.", table: .bots))
@@ -198,7 +198,7 @@ private struct PetGallerySheet: View {
                         }
                     }
                 } else if let error {
-                    ContentUnavailableView {
+                    CompatContentUnavailableView {
                         Label(AppLocalization.string("Couldn’t Load Pets", table: .bots), systemImage: "exclamationmark.triangle")
                     } description: {
                         Text(verbatim: error)

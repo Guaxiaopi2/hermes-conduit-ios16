@@ -756,7 +756,7 @@ struct CronBlueprintGallerySheet: View {
                     ProgressView()
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else if let error, blueprints.isEmpty {
-                    ContentUnavailableView {
+                    CompatContentUnavailableView {
                         Label(AppLocalization.string("Couldn’t load blueprints", table: .tasks), systemImage: "exclamationmark.triangle")
                     } description: {
                         Text(error)
@@ -765,7 +765,7 @@ struct CronBlueprintGallerySheet: View {
                             .buttonStyle(.settings)
                     }
                 } else if blueprints.isEmpty {
-                    ContentUnavailableView(
+                    CompatContentUnavailableView(
                         AppLocalization.string("No blueprints", table: .tasks),
                         systemImage: "square.grid.2x2",
                         description: Text(AppLocalization.string("This Hermes doesn't offer any ready-made jobs.", table: .tasks))

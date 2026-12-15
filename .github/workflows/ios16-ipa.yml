@@ -31,7 +31,6 @@ jobs:
 
       - name: Archive
         run: |
-          set -o pipefail
           mkdir -p build/archive
           xcodebuild archive \
             -project Conduit.xcodeproj \
@@ -40,8 +39,9 @@ jobs:
             -destination 'generic/platform=iOS' \
             -archivePath build/archive/Conduit.xcarchive \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
-            2>&1 | tee build/xcodebuild.log | grep -E "error:|\*\* ARCHIVE" | head -120 || true
-          exit ${PIPESTATUS[0]}
+            2>&1 | tee build/xcodebuild.log || true
+          grep -E "error:" build/xcodebuild.log | sort -u | head -80 || true
+          grep -q "\*\* ARCHIVE SUCCEEDED \*\*" build/xcodebuild.log
 
       - name: Package IPA
         if: success()

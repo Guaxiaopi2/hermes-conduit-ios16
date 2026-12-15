@@ -153,7 +153,7 @@ struct PagesListContent: View {
                 symbol: "arrow.down.circle"
             )
         } else if shown.isEmpty, case .failed(let message) = model.phase {
-            ContentUnavailableView {
+            CompatContentUnavailableView {
                 Label(AppLocalization.string("Live Pages couldn't load", table: .chat), systemImage: "exclamationmark.triangle")
             } description: {
                 Text(verbatim: message)
@@ -185,7 +185,7 @@ struct PagesListContent: View {
     }
 
     private func unavailable(title: Text, detail: Text, symbol: String) -> some View {
-        ContentUnavailableView {
+        CompatContentUnavailableView {
             Label { title } icon: { Image(systemName: symbol) }
         } description: {
             detail
@@ -336,7 +336,7 @@ struct PageViewerSheet: View {
                     .id("\(version ?? 0)|\(reloads)|\(isOlder)")
                     .ignoresSafeArea(edges: .bottom)
                 } else if let failure {
-                    ContentUnavailableView {
+                    CompatContentUnavailableView {
                         Label(AppLocalization.string("Live Page", table: .chat), systemImage: "macwindow")
                     } description: {
                         Text(verbatim: failure)

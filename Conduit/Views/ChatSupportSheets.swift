@@ -310,7 +310,7 @@ struct DelegateAgentsSheet: View {
                             Text(activeSummary).scaledFont(.footnote).foregroundStyle(.secondary)
                         }
                         if appState.delegateAgents.isEmpty {
-                            ContentUnavailableView("No delegate agents", systemImage: "person.2.slash", description: Text("Delegate activity for this conversation will appear here."))
+                            CompatContentUnavailableView("No delegate agents", systemImage: "person.2.slash", description: Text("Delegate activity for this conversation will appear here."))
                                 .padding(.top, 44)
                         } else {
                             ForEach(appState.delegateAgents) { agent in
@@ -654,7 +654,7 @@ private struct DelegateAgentTailSheet: View {
                             } else if !loaded {
                                 ProgressView().frame(maxWidth: .infinity).padding(.top, 44)
                             } else {
-                                ContentUnavailableView(
+                                CompatContentUnavailableView(
                                     failed ? AppLocalization.string("Couldn't load output", table: .chat) : AppLocalization.string("No output yet", table: .chat),
                                     systemImage: "text.alignleft",
                                     description: Text(failed ? AppLocalization.string("Hermes didn't send this agent's output.", table: .chat) : AppLocalization.string("Output appears here once the agent writes some.", table: .chat))

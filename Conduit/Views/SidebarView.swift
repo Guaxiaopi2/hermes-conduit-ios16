@@ -737,7 +737,7 @@ struct SessionList: View {
         } else if displayedProjects.isEmpty && hasPinnedSessions && isSearching {
             EmptyView()
         } else if displayedProjects.isEmpty {
-            ContentUnavailableView(
+            CompatContentUnavailableView(
                 isSearching ? AppLocalization.string("No Matching Projects", table: .chat) : AppLocalization.string("No Projects", table: .chat),
                 systemImage: "folder",
                 description: Text(!isSearching
@@ -1251,7 +1251,7 @@ struct ArchivedSessionsSheet: View {
                             .listRowBackground(Color.clear)
                             .listRowSeparator(.hidden)
                     } else if displayedSessions.isEmpty {
-                        ContentUnavailableView(
+                        CompatContentUnavailableView(
                             searchText.isEmpty ? AppLocalization.string("Nothing archived", table: .chat) : AppLocalization.string("No matching conversations", table: .chat),
                             systemImage: "archivebox",
                             description: Text("Archived conversations stay here until you restore or permanently delete them.")
@@ -2022,7 +2022,7 @@ private struct ProjectSessionsSheet: View {
                             .listRowBackground(Color.clear)
                             .listRowSeparator(.hidden)
                     } else if loadFailed, detail == nil {
-                        ContentUnavailableView {
+                        CompatContentUnavailableView {
                             Label(AppLocalization.string("Conversations unavailable"), systemImage: "exclamationmark.triangle")
                         } description: {
                             Text(AppLocalization.string("Couldn't load this project's conversations."))
@@ -2036,7 +2036,7 @@ private struct ProjectSessionsSheet: View {
                         .listRowBackground(Color.clear)
                         .listRowSeparator(.hidden)
                     } else if let detail, detail.lanes.isEmpty {
-                        ContentUnavailableView {
+                        CompatContentUnavailableView {
                             Label(AppLocalization.string("No Conversations"), systemImage: "tray")
                         } description: {
                             Text(AppLocalization.string("This project does not have any conversations yet."))
@@ -2461,7 +2461,7 @@ struct ProjectFolderPickerSheet: View {
                     } else {
                         if let errorMessage {
                             if currentPath.isEmpty {
-                                ContentUnavailableView(
+                                CompatContentUnavailableView(
                                     "Folder unavailable",
                                     systemImage: "folder.badge.questionmark",
                                     description: Text(errorMessage)
@@ -2676,7 +2676,7 @@ struct CronList: View {
                     hasJobs: !appState.cronJobs.isEmpty,
                     isSearching: isSearching
                 )
-                ContentUnavailableView(empty.title, systemImage: "clock", description: Text(empty.description))
+                CompatContentUnavailableView(empty.title, systemImage: "clock", description: Text(empty.description))
             }
 
             if !jobs.isEmpty {
@@ -3266,7 +3266,7 @@ struct SessionListPlaceholderView: View {
             ProgressView(AppLocalization.string("Loading chats…"))
                 .frame(maxWidth: .infinity, minHeight: 140)
         case .failed(let message):
-            ContentUnavailableView {
+            CompatContentUnavailableView {
                 Label(AppLocalization.string("Couldn’t Load Chats", table: .chat), systemImage: "exclamationmark.triangle")
             } description: {
                 Text(message)
@@ -3274,7 +3274,7 @@ struct SessionListPlaceholderView: View {
                 Button(AppLocalization.string("Try Again"), action: retry)
             }
         case .empty:
-            ContentUnavailableView(
+            CompatContentUnavailableView(
                 emptyTitle,
                 systemImage: emptySystemImage,
                 description: Text(emptyDescription)
