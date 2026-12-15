@@ -148,15 +148,8 @@ private struct WindowCornerReader: UIViewRepresentable {
 
         func read() {
             guard window != nil else { return }
-            let reach: WindowCornerReach
-            if #available(iOS 26.0, *) {
-                reach = WindowCornerReach(
-                    adapted: directionalEdgeInsets(for: .safeArea(cornerAdaptation: .horizontal)),
-                    plain: directionalEdgeInsets(for: .safeArea())
-                )
-            } else {
-                reach = .zero
-            }
+            // iOS 16: reserved-region corner adaptation needs iOS 26.
+            let reach = WindowCornerReach.zero
             guard reach != reported else { return }
             reported = reach
             // Not during the layout pass that read it.

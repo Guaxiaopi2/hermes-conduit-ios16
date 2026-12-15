@@ -196,9 +196,7 @@ enum CarPlayVoiceTemplateFactory {
             image: CarPlayVoiceArtwork.image(for: state, scale: scale, picture: controls.picture),
             repeats: CarPlayVoiceArtwork.isAnimated(state)
         )
-        if #available(iOS 26.4, *) {
-            voiceControlState.actionButtons = actionButtons(for: state, controls: controls, handlers: handlers)
-        }
+        // iOS 16: CPVoiceControlState.actionButtons is iOS 26.4; buttons are omitted.
         return voiceControlState
     }
 

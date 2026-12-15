@@ -305,10 +305,23 @@ private struct RichChartView: View {
         let values = chart.series.first?.values ?? []
         let total = values.reduce(0, +)
         return HStack(alignment: .center, spacing: 16) {
-            Chart(Array(values.enumerated()), id: \.offset) { index, value in
-                SectorMark(angle: .value(valueName, value), innerRadius: .ratio(0.58), angularInset: 1.5)
-                    .foregroundStyle(Self.palette[index % Self.palette.count])
-                    .cornerRadius(3)
+            // iOS 16: SectorMark (iOS 17) is unavailable; a Canvas ring draws the same.
+            Canvas { context, size in
+                let total = values.reduce(0, +)
+                guard total > 0 else { return }
+                let center = CGPoint(x: size.width / 2, y: size.height / 2)
+                let outer = min(size.width, size.height) / 2 - 1
+                let inner = outer * 0.58
+                var start = Angle.degrees(-90)
+                for (index, value) in values.enumerated() {
+                    let sweep = Angle.degrees(360 * value / total)
+                    var path = Path()
+                    path.addArc(center: center, radius: outer, startAngle: start, endAngle: start + sweep, clockwise: false)
+                    path.addArc(center: center, radius: inner, startAngle: start + sweep, endAngle: start, clockwise: true)
+                    path.closeSubpath()
+                    context.fill(path, with: .color(Self.palette[index % Self.palette.count]))
+                    start = start + sweep
+                }
             }
             .frame(width: pieSize, height: pieSize)
             .accessibilityHidden(true)

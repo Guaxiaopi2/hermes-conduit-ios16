@@ -80,32 +80,29 @@ final class EventKitPhoneSource: PhoneCalendarSource, @unchecked Sendable {
     private var reminderIdentifiers: [String: String] = [:]
 
     var eventAccess: PhoneCalendarAccess {
+        // iOS 16: authorizationStatus is a plain grant/deny, no fullAccess/writeOnly split.
         switch EKEventStore.authorizationStatus(for: .event) {
-        case .fullAccess: return .full
-        case .writeOnly: return .writeOnly
+        case .authorized: return .full
         default: return .off
         }
     }
 
     var remindersAuthorized: Bool {
-        EKEventStore.authorizationStatus(for: .reminder) == .fullAccess
+        EKEventStore.authorizationStatus(for: .reminder) == .authorized
     }
 
     func requestAccess(calendar: PhoneCalendarAccess, reminders: Bool) async throws {
-        switch calendar {
-        case .full, .readOnly:
-            if eventAccess != .full {
-                guard try await store.requestFullAccessToEvents() else { throw PhoneCalendarSourceError.denied }
+        if calendar != .off, eventAccess != .full {
+            let granted = await withCheckedContinuation { continuation in
+                store.requestAccess(to: .event) { ok, _ in continuation.resume(returning: ok) }
             }
-        case .writeOnly:
-            if eventAccess == .off {
-                guard try await store.requestWriteOnlyAccessToEvents() else { throw PhoneCalendarSourceError.denied }
-            }
-        case .off:
-            break
+            guard granted else { throw PhoneCalendarSourceError.denied }
         }
         if reminders, !remindersAuthorized {
-            guard try await store.requestFullAccessToReminders() else { throw PhoneCalendarSourceError.denied }
+            let granted = await withCheckedContinuation { continuation in
+                store.requestAccess(to: .reminder) { ok, _ in continuation.resume(returning: ok) }
+            }
+            guard granted else { throw PhoneCalendarSourceError.denied }
         }
     }
 

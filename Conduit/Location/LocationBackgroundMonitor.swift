@@ -29,14 +29,17 @@ final class LocationBackgroundMonitor: NSObject, CLLocationManagerDelegate {
 
     private let manager = CLLocationManager()
     private var callManager: CLLocationManager?
-    private var monitor: CLMonitor?
+    /// iOS 16: region monitoring on a CLLocationManager instead of CLMonitor (iOS 17).
+    private var regionsManager: CLLocationManager?
+    private var monitoredRegionIDs: Set<String> = []
     /// Held while background sharing is on with Always: since iOS 18 Always
     /// only takes effect under an explicit session, and without one CLMonitor
     /// holds the saved places' (and walking past's) events until Conduit is
     /// next in use, dated then (issue 4595). A session can only be started in
     /// the foreground, but one taken again within seconds of a relaunch takes
     /// over the last one's, so `configure` takes it before anything awaits.
-    private var serviceSession: CLServiceSession?
+    /// iOS 16: no CLServiceSession; kept as a placeholder for the calls above.
+    private var serviceSession: AnyObject?
     private var eventsTask: Task<Void, Never>?
     private var configuring: Task<Void, Never>?
     private var visitsOn = false
@@ -76,12 +79,8 @@ final class LocationBackgroundMonitor: NSObject, CLLocationManagerDelegate {
     }
 
     private func holdServiceSession(_ wanted: Bool) {
-        if wanted, serviceSession == nil {
-            serviceSession = CLServiceSession(authorization: .always)
-        } else if !wanted, let session = serviceSession {
-            session.invalidate()
-            serviceSession = nil
-        }
+        // iOS 16: an Always grant needs no explicit session.
+        serviceSession = nil
     }
 
     private func apply(settings: LocationSharingSettings, places: [LocationSavedPlace], bound: Bool) async {
@@ -115,15 +114,19 @@ final class LocationBackgroundMonitor: NSObject, CLLocationManagerDelegate {
         // Only a hash goes in UserDefaults (which is backed up): the saved
         // places' coordinates stay in the backup-excluded config.json.
         let digest = Self.monitoredDigest(places)
-        if places.isEmpty, monitor == nil, UserDefaults.standard.string(forKey: Self.monitoredDigestKey) == nil { return }
-        let monitor = await placesMonitor()
+        if places.isEmpty, regionsManager == nil, UserDefaults.standard.string(forKey: Self.monitoredDigestKey) == nil { return }
+        let manager = regionsMonitor()
         if UserDefaults.standard.string(forKey: Self.monitoredDigestKey) != digest {
-            for identifier in await monitor.identifiers {
-                await monitor.remove(identifier)
+            for region in manager.monitoredRegions where region.identifier.hasPrefix("conduit.place.") {
+                manager.stopMonitoring(for: region)
             }
+            monitoredRegionIDs.removeAll()
             for place in places.prefix(LocationSavedPlace.maxCount) {
-                let condition = CLMonitor.CircularGeographicCondition(center: place.coordinate, radius: place.radius)
-                await monitor.add(condition, identifier: place.id)
+                let region = CLCircularRegion(center: place.coordinate, radius: place.radius, identifier: "conduit.place.\(place.id)")
+                region.notifyOnEntry = true
+                region.notifyOnExit = true
+                manager.startMonitoring(for: region)
+                monitoredRegionIDs.insert(region.identifier)
             }
             if places.isEmpty {
                 UserDefaults.standard.removeObject(forKey: Self.monitoredDigestKey)
@@ -141,36 +144,20 @@ final class LocationBackgroundMonitor: NSObject, CLLocationManagerDelegate {
         return SHA256.hash(data: Data(plain.utf8)).map { String(format: "%02x", $0) }.joined()
     }
 
-    /// The one monitor, opened by name so a background relaunch gets the
-    /// events that woke it.
-    private func placesMonitor() async -> CLMonitor {
-        if let monitor { return monitor }
-        let created = await CLMonitor(Self.monitorName)
-        monitor = created
-        eventsTask = Task { @MainActor [weak self] in
-            do {
-                for try await event in await created.events {
-                    self?.handle(event)
-                }
-            } catch {
-                LocationSyncEngine.log.info("Saved-place monitor stopped: \(LogRedaction.message(error), privacy: .public)")
-            }
-            // Its events ended (an error or a plain finish): the next sync
-            // opens it again by name (this one is released with this task),
-            // which keeps its places, as walking past's monitor does.
-            guard let self, self.monitor === created else { return }
-            self.monitor = nil
-            self.eventsTask = nil
-        }
+    /// The region-monitoring manager, made once and reused (iOS 16).
+    private func regionsMonitor() -> CLLocationManager {
+        if let regionsManager { return regionsManager }
+        let created = CLLocationManager()
+        created.delegate = self
+        regionsManager = created
         return created
     }
 
-    private func handle(_ event: CLMonitor.Event) {
-        switch event.state {
-        case .satisfied: placeStateChanged?(event.identifier, true, event.date)
-        case .unsatisfied: placeStateChanged?(event.identifier, false, event.date)
-        default: break
-        }
+    /// A saved place's region entered or left (CLLocationManagerDelegate).
+    private func handleRegion(_ region: CLRegion, inside: Bool, at date: Date) {
+        guard region.identifier.hasPrefix("conduit.place.") else { return }
+        let placeID = String(region.identifier.dropFirst("conduit.place.".count))
+        placeStateChanged?(placeID, inside, date)
     }
 
     // MARK: On-demand locate
@@ -244,4 +231,16 @@ final class LocationBackgroundMonitor: NSObject, CLLocationManagerDelegate {
     }
 
     nonisolated func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {}
+
+    // MARK: - Region events (iOS 16 region monitoring)
+
+    nonisolated func locationManager(_ manager: CLLocationManager, didEnterRegion region: CLRegion) {
+        let date = Date()
+        Task { @MainActor [weak self] in self?.handleRegion(region, inside: true, at: date) }
+    }
+
+    nonisolated func locationManager(_ manager: CLLocationManager, didExitRegion region: CLRegion) {
+        let date = Date()
+        Task { @MainActor [weak self] in self?.handleRegion(region, inside: false, at: date) }
+    }
 }

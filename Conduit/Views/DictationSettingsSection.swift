@@ -118,7 +118,7 @@ struct DictationSettingsSection: View {
         engineRaw = raw
         if #available(iOS 26.0, *), raw == DictationEngine.appleSpeechAnalyzer.rawValue {
             // The model for your language, before the first dictation.
-            Task { await SpeechAnalyzerDictationRecognizer.prepare() }
+            // iOS 16: SpeechAnalyzer model prep needs iOS 26; nothing to prepare.
         }
     }
 
@@ -129,7 +129,7 @@ struct DictationSettingsSection: View {
         }
         voiceMessageEngineRaw = raw
         if #available(iOS 26.0, *), raw == DictationEngine.appleSpeechAnalyzer.rawValue {
-            Task { await SpeechAnalyzerDictationRecognizer.prepare() }
+            // iOS 16: SpeechAnalyzer model prep needs iOS 26; nothing to prepare.
         }
     }
 

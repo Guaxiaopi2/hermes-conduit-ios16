@@ -83,12 +83,12 @@ final class WatchAudio {
     private(set) var routeChanges = 0
 
     static func requestPermission() async -> Bool {
-        await AVAudioApplication.requestRecordPermission()
+        await CompatAudioApplication.requestRecordPermission()
     }
 
     /// Recording was allowed before: starting won't put up the prompt.
     static var hasPermission: Bool {
-        AVAudioApplication.shared.recordPermission == .granted
+        CompatAudioApplication.shared.recordPermission == .granted
     }
 
     /// Starts the microphone and the player. Must run while the app is in

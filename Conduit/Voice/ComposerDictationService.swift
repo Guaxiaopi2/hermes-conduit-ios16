@@ -267,10 +267,10 @@ final class ComposerDictationService: ObservableObject {
     ) async throws -> any DictationRecognizer {
         switch choice {
         case .hermes:
-            if AVAudioApplication.shared.recordPermission == .undetermined {
-                _ = await AVAudioApplication.requestRecordPermission()
+            if CompatAudioApplication.shared.recordPermission == .undetermined {
+                _ = await CompatAudioApplication.requestRecordPermission()
             }
-            guard AVAudioApplication.shared.recordPermission == .granted else {
+            guard CompatAudioApplication.shared.recordPermission == .granted else {
                 throw DictationError.message(AppLocalization.string("Dictation needs microphone access. You can allow it in Settings.", table: .voice))
             }
             guard let gateway = hermesGateway() else {
@@ -281,8 +281,9 @@ final class ComposerDictationService: ObservableObject {
             guard await AppleSpeechWakeWordService.requestPermissions() else {
                 throw DictationError.message(AppLocalization.string("Dictation needs microphone and speech recognition access. You can allow them in Settings.", table: .voice))
             }
-            if choice == .appleSpeechAnalyzer, #available(iOS 26.0, *), SpeechTranscriber.isAvailable {
-                return try await SpeechAnalyzerDictationRecognizer.make(words: words)
+            if choice == .appleSpeechAnalyzer {
+                // iOS 16: SpeechAnalyzer/SpeechTranscriber need iOS 26; fall back to SFSpeechRecognizer.
+                return try AppleSpeechDictationRecognizer(words: words)
             }
             return try AppleSpeechDictationRecognizer(words: words)
         }

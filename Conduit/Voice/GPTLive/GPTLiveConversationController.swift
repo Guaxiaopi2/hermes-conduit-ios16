@@ -637,7 +637,7 @@ final class GPTLiveConversationController: ObservableObject {
         memoryLookup: AutomaticMemoryLookup? = nil,
         memoryAllowed: @escaping @MainActor () -> Bool = { false },
         memoryDebounceSeconds: TimeInterval = GPTLiveMemoryCoordinator.defaultDebounceSeconds,
-        requestPermission: @escaping @MainActor () async -> Bool = { await AVAudioApplication.requestRecordPermission() },
+        requestPermission: @escaping @MainActor () async -> Bool = { await CompatAudioApplication.requestRecordPermission() },
         now: @escaping () -> Date = Date.init,
         endConversationPhrases: @escaping @MainActor () -> [String] = { [] },
         headsetMute: HeadsetMicrophoneMute? = nil,

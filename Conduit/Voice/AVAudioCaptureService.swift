@@ -158,13 +158,13 @@ final class AVAudioCaptureService: NSObject, AudioCaptureService {
     }
 
     func requestPermission() async -> Bool {
-        switch AVAudioApplication.shared.recordPermission {
+        switch CompatAudioApplication.shared.recordPermission {
         case .granted:
             return true
         case .denied:
             return false
         case .undetermined:
-            return await AVAudioApplication.requestRecordPermission()
+            return await CompatAudioApplication.requestRecordPermission()
         @unknown default:
             return false
         }

@@ -67,11 +67,7 @@ extension WindowFold {
     /// before iOS 27.1).
     @MainActor
     static func reading(_ proxy: GeometryProxy) -> WindowFold? {
-        if #available(iOS 27.1, *) {
-            let regions = proxy.reservedRegions(kind: .division, options: .includeInactive)
-            guard let region = regions.first(where: \.isActive) ?? regions.first else { return nil }
-            return WindowFold(frame: region.frame, isActive: region.isActive)
-        }
+        // iOS 16: reservedRegions (iOS 27.1) is unavailable; no fold is reported.
         return nil
     }
 }

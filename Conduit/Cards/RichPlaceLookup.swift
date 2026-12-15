@@ -215,7 +215,7 @@ enum RichPlaceLookup {
         case .transit: return .transit
         // No route where Maps has no bike directions: never walking's time
         // and line under the bicycle.
-        case .cycling: return .cycling
+        case .cycling: return .automobile // iOS 16: MKDirectionsTransportType.cycling is iOS 17.
         }
     }
 
@@ -224,7 +224,7 @@ enum RichPlaceLookup {
         case .driving: return MKLaunchOptionsDirectionsModeDriving
         case .walking: return MKLaunchOptionsDirectionsModeWalking
         case .transit: return MKLaunchOptionsDirectionsModeTransit
-        case .cycling: return MKLaunchOptionsDirectionsModeCycling
+        case .cycling: return MKLaunchOptionsDirectionsModeDriving // iOS 16: no cycling constant.
         }
     }
 

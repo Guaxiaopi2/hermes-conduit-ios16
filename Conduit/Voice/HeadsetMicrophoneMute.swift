@@ -8,7 +8,7 @@
 //  button keeps the system's mute state in step so the next press does the
 //  expected thing.
 //
-//  On iOS the system mutes the app's input itself (`AVAudioApplication`
+//  On iOS the system mutes the app's input itself (`CompatAudioApplication`
 //  zeroes every input while muted) and posts
 //  `inputMuteStateChangeNotification`; the closure-based
 //  `setInputMuteStateChangeHandler` is macOS only. So the system state and
@@ -22,7 +22,7 @@ import OSLog
 
 private let headsetMuteLogger = Logger(subsystem: "com.milim.relay", category: "VoiceAudio")
 
-/// Seam over `AVAudioApplication.shared`'s input mute so the ownership
+/// Seam over `CompatAudioApplication.shared`'s input mute so the ownership
 /// policy can be asserted in unit tests without touching system audio.
 @MainActor
 protocol SystemInputMuteControlling: AnyObject {
@@ -47,21 +47,21 @@ final class SystemInputMute: SystemInputMuteControlling {
         }
         guard let handler else { return }
         observer = NotificationCenter.default.addObserver(
-            forName: AVAudioApplication.inputMuteStateChangeNotification,
-            object: AVAudioApplication.shared,
+            forName: CompatAudioApplication.inputMuteStateChangeNotification,
+            object: CompatAudioApplication.shared,
             queue: .main
         ) { _ in
             MainActor.assumeIsolated {
                 // The current state, not the notification's: delivery is
                 // queued, so a notification for an earlier change (one
                 // Conduit made itself, say) can arrive after a later one.
-                handler(AVAudioApplication.shared.isInputMuted)
+                handler(CompatAudioApplication.shared.isInputMuted)
             }
         }
     }
 
     func setInputMuted(_ muted: Bool) throws {
-        try AVAudioApplication.shared.setInputMuted(muted)
+        try CompatAudioApplication.shared.setInputMuted(muted)
     }
 }
 

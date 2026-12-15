@@ -51,7 +51,7 @@ enum DictationEngine: String, CaseIterable, Identifiable {
         switch self {
         case .apple, .hermes: return true
         case .appleSpeechAnalyzer:
-            if #available(iOS 26.0, *) { return SpeechTranscriber.isAvailable }
+            // iOS 16: SpeechTranscriber (iOS 26) is unavailable.
             return false
         }
     }

@@ -360,7 +360,8 @@ final class HealthKitDataSource: HealthDataSource {
         case "uS": return (.siemenUnit(with: .micro), 1)
         case "dBASPL": return (.decibelAWeightedSoundPressureLevel(), 1)
         case "score":
-            return (.appleEffortScore(), 1)
+            if #available(iOS 18.0, *) { return (.appleEffortScore(), 1) }
+            return (.count(), 1)
         default: return (.count(), 1)
         }
     }
@@ -752,7 +753,8 @@ final class HealthKitDataSource: HealthDataSource {
         case .bleeding:
             // Only bleeding during or after pregnancy (iOS 18) and after
             // menopause (27) take these.
-            guard let bleeding = HKCategoryValueVaginalBleeding(rawValue: value) else {
+            guard #available(iOS 18.0, *),
+                  let bleeding = HKCategoryValueVaginalBleeding(rawValue: value) else {
                 return nil
             }
             switch bleeding {
@@ -785,14 +787,6 @@ final class HealthKitDataSource: HealthDataSource {
             }
         case .menopausal:
             // Menopausal state came with iOS 27; before it there are none.
-            if #available(iOS 27.0, *), let state = HKCategoryValueMenopausalState(rawValue: value) {
-                switch state {
-                case HKCategoryValueMenopausalState.none: return "none"
-                case .perimenopause: return "perimenopause"
-                case .menopause: return "menopause"
-                default: return nil
-                }
-            }
             return nil
         case .ovulation:
             switch HKCategoryValueOvulationTestResult(rawValue: value) {

@@ -89,7 +89,7 @@ final class AppleSpeechWakeWordService: WakeWordService {
     }
 
     static var isMicrophoneAuthorized: Bool {
-        AVAudioApplication.shared.recordPermission == .granted
+        CompatAudioApplication.shared.recordPermission == .granted
     }
 
     /// Asks for whichever of microphone and speech recognition access is
@@ -100,8 +100,8 @@ final class AppleSpeechWakeWordService: WakeWordService {
                 SFSpeechRecognizer.requestAuthorization { status in continuation.resume(returning: status) }
             }
         }
-        if AVAudioApplication.shared.recordPermission == .undetermined {
-            _ = await AVAudioApplication.requestRecordPermission()
+        if CompatAudioApplication.shared.recordPermission == .undetermined {
+            _ = await CompatAudioApplication.requestRecordPermission()
         }
         return isSpeechAuthorized && isMicrophoneAuthorized
     }

@@ -146,10 +146,10 @@ final class VoiceMessageRecorder: ObservableObject {
             MicrophoneVoiceMessageSource(reassert: { try coordinator.reassert() })
         }
         self.authorize = authorize ?? {
-            if AVAudioApplication.shared.recordPermission == .undetermined {
-                _ = await AVAudioApplication.requestRecordPermission()
+            if CompatAudioApplication.shared.recordPermission == .undetermined {
+                _ = await CompatAudioApplication.requestRecordPermission()
             }
-            return AVAudioApplication.shared.recordPermission == .granted
+            return CompatAudioApplication.shared.recordPermission == .granted
         }
         self.makeRecognizer = makeRecognizer ?? { choice, words, hermesGateway in
             try await ComposerDictationService.makeRecognizer(choice, words: words, hermesGateway: hermesGateway)

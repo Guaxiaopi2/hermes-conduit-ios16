@@ -242,37 +242,10 @@ extension CustomAccentColor {
     static let firstPick = CustomAccentColor(red: 0.89, green: 0.38, blue: 0.25)
 }
 
-/// Carries the accent choice through UIKit traits, so the dynamic accent
-/// colours resolve it wherever they draw, SwiftUI and UIKit alike.
-struct ConduitAccentTrait: UITraitDefinition {
-    static let defaultValue = ConduitAccent.defaultValue
-    static let affectsColorAppearance = true
-    static let name = "ConduitAccent"
-}
-
-extension UITraitCollection {
-    var conduitAccent: ConduitAccent { self[ConduitAccentTrait.self] }
-}
-
-extension UIMutableTraits {
-    var conduitAccent: ConduitAccent {
-        get { self[ConduitAccentTrait.self] }
-        set { self[ConduitAccentTrait.self] = newValue }
-    }
-}
-
+// iOS 16 compat: UITraitDefinition / UIMutableTraits (iOS 17) are unavailable,
+// so the accent travels as a plain SwiftUI EnvironmentKey only.
 private struct ConduitAccentEnvironmentKey: EnvironmentKey {
     static let defaultValue = ConduitAccent.defaultValue
-}
-
-extension ConduitAccentEnvironmentKey: UITraitBridgedEnvironmentKey {
-    static func read(from traitCollection: UITraitCollection) -> ConduitAccent {
-        traitCollection.conduitAccent
-    }
-
-    static func write(to mutableTraits: inout UIMutableTraits, value: ConduitAccent) {
-        mutableTraits.conduitAccent = value
-    }
 }
 
 extension EnvironmentValues {
@@ -908,13 +881,17 @@ struct WindowAccentTint: UIViewRepresentable {
         }
 
         private weak var observedWindow: UIWindow?
-        private var styleRegistration: (any UITraitChangeRegistration)?
+        private var styleObserver: NSObjectProtocol?
 
         override func didMoveToWindow() {
             super.didMoveToWindow()
             if observedWindow !== window {
-                if let styleRegistration { observedWindow?.unregisterForTraitChanges(styleRegistration) }
-                styleRegistration = window?.registerForTraitChanges([UITraitUserInterfaceStyle.self]) { [weak self] (_: UIWindow, _: UITraitCollection) in
+                if let styleObserver { NotificationCenter.default.removeObserver(styleObserver) }
+                styleObserver = NotificationCenter.default.addObserver(
+                    forName: UIAccessibility.traitCollectionDidChangeNotification,
+                    object: nil,
+                    queue: .main
+                ) { [weak self] _ in
                     self?.applyTint()
                 }
                 observedWindow = window
@@ -922,17 +899,13 @@ struct WindowAccentTint: UIViewRepresentable {
             applyTint()
         }
 
+        deinit {
+            if let styleObserver { NotificationCenter.default.removeObserver(styleObserver) }
+        }
+
         private func applyTint() {
             guard let window else { return }
-            // Screens presented over the root (sheets: the full message
-            // editor) inherit their traits from the window, not from the
-            // root's environment, so without this their accent colours
-            // resolve the default amber (#920).
-            // Reading an override that was never set throws, so ask first.
-            let overrides = window.traitOverrides
-            if !overrides.contains(ConduitAccentTrait.self) || overrides.conduitAccent != choice {
-                window.traitOverrides.conduitAccent = choice
-            }
+            // iOS 16: no trait overrides; the window tint is the carrier.
             window.tintColor = choice.color(dark: window.traitCollection.userInterfaceStyle == .dark)
         }
     }

@@ -140,8 +140,8 @@ enum DashboardCookiePersistence {
     /// dashboard can ever read it. A nil dashboard (legacy/test construction)
     /// falls back to the default store.
     static func webKitStore(for dashboardID: UUID?) -> WKWebsiteDataStore {
-        guard let dashboardID else { return .default() }
-        return WKWebsiteDataStore(forIdentifier: dashboardID)
+        // iOS 16: per-identifier stores (iOS 17) don't exist; one default store.
+        .default()
     }
 
     /// Clears a dashboard's identified WebKit session entirely. Call from
@@ -158,7 +158,7 @@ enum DashboardCookiePersistence {
     /// a sign-in or bridge for the same dashboard waits for it first.
     static func clearWebKitSession(for dashboardID: UUID) async {
         removeNativeCookieStorage(for: dashboardID)
-        let store = WKWebsiteDataStore(forIdentifier: dashboardID)
+        let store = WKWebsiteDataStore.default()
         let cookies = await store.httpCookieStore.allCookies()
         for cookie in cookies {
             await store.httpCookieStore.deleteCookie(cookie)

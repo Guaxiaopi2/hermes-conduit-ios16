@@ -17,7 +17,7 @@ import Foundation
 import MapKit
 
 @MainActor
-final class PulseSpotWatcher {
+final class PulseSpotWatcher: NSObject, CLLocationManagerDelegate {
     /// Letters and digits only: CoreLocation aborts the app on any other
     /// character ("Monitor name is not valid").
     nonisolated static let monitorName = "conduitPulseSpots"
@@ -57,7 +57,9 @@ final class PulseSpotWatcher {
     var hasMonitor: () -> Bool = { UserDefaults.standard.bool(forKey: PulseSpotWatcher.monitoredKey) }
 
     private let save: (PulseSpotState) -> Void
-    private var monitor: CLMonitor?
+    /// iOS 16: region monitoring on a CLLocationManager instead of CLMonitor (iOS 17).
+    private var regionsManager: CLLocationManager?
+    private var monitoredRegionIDs: Set<String> = []
     private var eventsTask: Task<Void, Never>?
     private var work: Task<Void, Never>?
 
@@ -65,6 +67,7 @@ final class PulseSpotWatcher {
          save: @escaping (PulseSpotState) -> Void = { LocationSharedStore.saveSpots($0) }) {
         self.state = state
         self.save = save
+        super.init()
     }
 
     var watching: Bool { room > 0 }
@@ -231,53 +234,37 @@ final class PulseSpotWatcher {
 
     private func syncMonitor() async {
         expire()
-        if state.spots.isEmpty, monitor == nil, !hasMonitor() { return }
-        let monitor = await spotsMonitor()
+        if state.spots.isEmpty, regionsManager == nil, !hasMonitor() { return }
+        let manager = regionsMonitor()
         let wanted = Dictionary(state.spots.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        let current = await monitor.identifiers
-        for identifier in current where wanted[identifier] == nil {
-            await monitor.remove(identifier)
+        let current = manager.monitoredRegions
+        for region in current where region.identifier.hasPrefix("conduit.spot.") {
+            let id = String(region.identifier.dropFirst("conduit.spot.".count))
+            if wanted[id] == nil { manager.stopMonitoring(for: region) }
         }
-        for spot in wanted.values where !current.contains(spot.id) {
-            let condition = CLMonitor.CircularGeographicCondition(
-                center: CLLocationCoordinate2D(latitude: spot.latitude, longitude: spot.longitude), radius: spot.radius)
-            await monitor.add(condition, identifier: spot.id)
+        let liveIDs = Set(current.map(\.identifier))
+        for spot in wanted.values where !liveIDs.contains("conduit.spot.\(spot.id)") {
+            let region = CLCircularRegion(
+                center: CLLocationCoordinate2D(latitude: spot.latitude, longitude: spot.longitude),
+                radius: spot.radius,
+                identifier: "conduit.spot.\(spot.id)")
+            region.notifyOnEntry = true
+            region.notifyOnExit = true
+            manager.startMonitoring(for: region)
         }
         UserDefaults.standard.set(!state.spots.isEmpty, forKey: Self.monitoredKey)
-        // An empty monitor stays open, like the saved places' one: opening a
-        // second CLMonitor by the same name while the first lives aborts.
     }
 
-    /// The one monitor, opened by name so a background relaunch gets the
-    /// events that woke it.
-    private func spotsMonitor() async -> CLMonitor {
-        if let monitor { return monitor }
-        let created = await CLMonitor(Self.monitorName)
-        monitor = created
-        eventsTask = Task { @MainActor [weak self] in
-            do {
-                for try await event in await created.events {
-                    self?.handle(identifier: event.identifier, state: event.state, at: event.date)
-                }
-            } catch {
-                LocationSyncEngine.log.info("Pulse spot monitor stopped: \(LogRedaction.message(error), privacy: .public)")
-            }
-            // Its events ended: the next sync opens it again by name (this one
-            // is released with this task) and adds the shops back.
-            guard let self, self.monitor === created else { return }
-            self.monitor = nil
-            self.eventsTask = nil
-        }
+    /// The region-monitoring manager, made once and reused (iOS 16).
+    private func regionsMonitor() -> CLLocationManager {
+        if let regionsManager { return regionsManager }
+        let created = CLLocationManager()
+        created.delegate = self
+        regionsManager = created
         return created
     }
 
-    func handle(identifier: String, state condition: CLMonitor.Event.State, at date: Date) {
-        let inside: Bool
-        switch condition {
-        case .satisfied: inside = true
-        case .unsatisfied: inside = false
-        default: return
-        }
+    func handle(identifier: String, inside: Bool, at date: Date) {
         guard let spot = state.spots.first(where: { $0.id == identifier }) else { return }
         let before = state.inside[identifier]
         guard before != inside else { return }
@@ -295,5 +282,23 @@ final class PulseSpotWatcher {
             guard let self else { return }
             await step(self)
         }
+    }
+
+    // MARK: - Region events (iOS 16 region monitoring)
+
+    nonisolated func locationManager(_ manager: CLLocationManager, didEnterRegion region: CLRegion) {
+        let date = Date()
+        Task { @MainActor [weak self] in self?.handleRegion(region, inside: true, at: date) }
+    }
+
+    nonisolated func locationManager(_ manager: CLLocationManager, didExitRegion region: CLRegion) {
+        let date = Date()
+        Task { @MainActor [weak self] in self?.handleRegion(region, inside: false, at: date) }
+    }
+
+    private func handleRegion(_ region: CLRegion, inside: Bool, at date: Date) {
+        guard region.identifier.hasPrefix("conduit.spot.") else { return }
+        let spotID = String(region.identifier.dropFirst("conduit.spot.".count))
+        handle(identifier: spotID, inside: inside, at: date)
     }
 }
