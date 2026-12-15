@@ -1,5 +1,4 @@
 import SwiftUI
-import TipKit
 
 /// The Bots roster. Every row is a Hermes profile; selecting one resolves
 /// (or, only when genuinely missing, creates) the profile's ONE canonical
@@ -2001,12 +2000,6 @@ struct BotRosterView: View {
                 // Once, under the bots, until it's closed or a gesture is
                 // used (BotsHomeGesturesTip); not while the search narrows,
                 // when nothing lifts, nor on the list, whose rows don't drag.
-                if !BotSearch.isActive(botQuery), !listLayout {
-                    TipView(gesturesTip)
-                        .padding(.horizontal, 16)
-                        .padding(.bottom, 8)
-                        .queuedTip(gesturesTip)
-                }
                 homeGroupSection
             }
             .overlayPreferenceValue(BotsHomeAnchorKey.self) { anchors in

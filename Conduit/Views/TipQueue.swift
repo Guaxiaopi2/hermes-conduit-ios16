@@ -1,5 +1,4 @@
 import SwiftUI
-import TipKit
 
 /// Conduit's tips take turns (Eric, 2026-12-05: the avatar shape's tip never
 /// showed for him, under the plugin update notice). A tip's card shows only
@@ -64,50 +63,8 @@ extension EnvironmentValues {
 
 extension View {
     /// Draws this tip's card (a TipView of `tip`) only in its turn (TipQueue).
-    func queuedTip<T: Tip>(_ tip: T) -> some View {
-        modifier(QueuedTip(tip: tip))
+    func queuedTip<T>(_ tip: T) -> some View {
+        self
     }
 }
 
-private struct QueuedTip<T: Tip>: ViewModifier {
-    let tip: T
-    @Environment(\.v2Shell) private var shell
-    @Environment(\.tipsCovered) private var screenCovered
-    /// What TipKit says of the tip now.
-    @State private var shouldDisplay = false
-    /// What this place told the queue: ready or not.
-    @State private var told = false
-
-    private var placeReady: Bool {
-        TipQueue.placeReady(shouldDisplay: shouldDisplay, tabActive: shell.isTabActive,
-                            rootCovered: shell.isRootCovered, screenCovered: screenCovered)
-    }
-
-    func body(content: Content) -> some View {
-        // The ZStack stays while the card waits, so its task and its
-        // disappearance still tell the queue; the zero-size clear keeps it
-        // from collapsing to nothing when the card isn't drawn.
-        ZStack(alignment: .top) {
-            Color.clear.frame(width: 0, height: 0).allowsHitTesting(false)
-            if placeReady, TipQueue.shared.shows(tip.id) {
-                content
-            }
-        }
-        // The task only records TipKit's answer: its copy of this view keeps
-        // the environment it started with, so the queue is told from
-        // onChange, which reads the cover and the tab as they are now.
-        .task {
-            for await should in tip.shouldDisplayUpdates {
-                shouldDisplay = should
-            }
-        }
-        .onChangeCompat(of: placeReady) { _, ready in tell(ready) }
-        .onDisappear { tell(false) }
-    }
-
-    private func tell(_ ready: Bool) {
-        guard ready != told else { return }
-        told = ready
-        TipQueue.shared.setReady(tip.id, ready)
-    }
-}

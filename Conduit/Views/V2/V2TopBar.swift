@@ -10,7 +10,6 @@
 //
 
 import SwiftUI
-import TipKit
 import UIKit
 import UniformTypeIdentifiers
 
@@ -19,7 +18,6 @@ struct V2TopBar<Trailing: View, LowerLeading: View>: View {
     @State private var showProfileManager = false
     @State private var showAllProfilesChooser = false
     /// Settings > Appearance > Avatar shape's tip (AvatarShapeTip).
-    private let avatarShapeTip = AvatarShapeTip()
     /// The controls; `true` when they sit on the second row, under the
     /// profiles.
     private let trailing: (Bool) -> Trailing
@@ -77,17 +75,6 @@ struct V2TopBar<Trailing: View, LowerLeading: View>: View {
             .padding(.top, 4)
             .padding(.bottom, 8)
             .frame(minHeight: 52)
-            // The avatar shape's tip, under the Chats bar whose faces it's
-            // about (AvatarShapeTip).
-            if leadsWithAllChip {
-                TipView(avatarShapeTip)
-                    .tipViewStyle(AvatarShapeTipStyle(openAppearance: {
-                        appState.settingsLinkRequest = .appearance
-                    }))
-                    .cornerClearingHorizontalPadding(16)
-                    .padding(.bottom, 8)
-                    .queuedTip(avatarShapeTip)
-            }
         }
         .dynamicTypeSize(...DynamicTypeSize.pinnedChromeCap)
         .sheet(isPresented: $showProfileManager) {

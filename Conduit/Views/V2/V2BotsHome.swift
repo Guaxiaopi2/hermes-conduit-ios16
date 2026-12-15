@@ -14,7 +14,6 @@
 
 import SwiftUI
 import UniformTypeIdentifiers
-import TipKit
 
 /// A named shortcut under Bots Home's title: Pulse, Artifacts. A small chip
 /// (issue 3845: the big pills crowded the bots), its target still 44 points
@@ -950,9 +949,10 @@ enum BotPortraitRoom: Equatable {
 /// its menu, drag it to move it, hold it over another to start a room.
 /// Shown once, under the bots, when there are two or more; it goes for good
 /// when it's closed, a bot is dragged, Reorder Bots opens or a room is begun.
-struct BotsHomeGesturesTip: Tip {
-    /// Bots Home shows two or more bots, so there's something to arrange.
-    @Parameter static var hasBotsToArrange: Bool = false
+struct BotsHomeGesturesTip: Identifiable {
+    var id: String { "BotsHomeGesturesTip" }
+
+    static var hasBotsToArrange: Bool = false
 
     var title: Text { Text(AppLocalization.string("Arrange your bots", table: .bots)) }
 
@@ -965,10 +965,6 @@ struct BotsHomeGesturesTip: Tip {
 
     var image: Image? { Image(systemName: "hand.draw") }
 
-    var rules: [Rule] {
-        [#Rule(Self.$hasBotsToArrange) { $0 == true }]
-    }
-
     /// UI tests and the App Store screenshots run without tips, and without
     /// the inline hints that do a tip's job (the empty Group Chats' line),
     /// so what they find stays put.
@@ -979,7 +975,7 @@ struct BotsHomeGesturesTip: Tip {
 
     /// The person has used what the tip shows.
     static func learned() {
-        BotsHomeGesturesTip().invalidate(reason: .actionPerformed)
+        // iOS 16: TipKit unavailable; no tip card is shown.
     }
 }
 

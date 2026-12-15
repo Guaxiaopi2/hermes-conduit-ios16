@@ -8,7 +8,6 @@
 
 import Combine
 import SwiftUI
-import TipKit
 import UIKit
 import UserNotifications
 import os
@@ -30,12 +29,6 @@ final class ConduitAppDelegate: NSObject, UIApplicationDelegate, UNUserNotificat
         // Pulse push's Quiet for today, and an approval's Approve, Reject
         // and Review (issue 3548).
         NotificationCategories.register()
-        // Bots Home's tip (BotsHomeGesturesTip), hidden in UI tests and
-        // the App Store screenshots.
-        if BotsHomeGesturesTip.hiddenForTesting {
-            Tips.hideAllTipsForTesting()
-        }
-        try? Tips.configure()
         // Set up before launch returns: a call the Apple Watch starts can
         // launch Conduit in the background, and its message waits on this.
         MainActor.assumeIsolated {

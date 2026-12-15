@@ -8,7 +8,6 @@
 //
 
 import SwiftUI
-import TipKit
 
 /// The outline of every bot face and group room icon, picked in Settings >
 /// Appearance > Face shape: a squircle (the default, corner radius 28.57% of
@@ -118,7 +117,9 @@ struct BotFaceShape: InsettableShape {
 /// shapes side by side, a tap on one switches at once, and Open Appearance
 /// goes to where it's kept. Shown once; it goes for good when it's closed,
 /// a shape is picked (here or in Settings), or Appearance opens from it.
-struct AvatarShapeTip: Tip {
+struct AvatarShapeTip: Identifiable {
+    var id: String { "AvatarShapeTip" }
+
     var title: Text { Text(AppLocalization.string("Pick a shape for avatars", table: .settings)) }
 
     var message: Text? {
@@ -127,102 +128,12 @@ struct AvatarShapeTip: Tip {
 
     /// The person has picked a shape, or gone to Appearance.
     static func learned() {
-        AvatarShapeTip().invalidate(reason: .actionPerformed)
+        // iOS 16: TipKit unavailable; no tip card is shown.
     }
 }
 
 /// AvatarShapeTip's card: a tip with the two shapes to tap and a way to
 /// Appearance, which a plain TipView has no room for.
-struct AvatarShapeTipStyle: TipViewStyle {
-    let openAppearance: () -> Void
 
-    func makeBody(configuration: Configuration) -> some View {
-        AvatarShapeTipCard(configuration: configuration, openAppearance: openAppearance)
-    }
-}
 
-private struct AvatarShapeTipCard: View {
-    let configuration: TipViewStyle.Configuration
-    let openAppearance: () -> Void
 
-    var body: some View {
-        // Read here, so a tap on a shape redraws the card's ring.
-        let picked = BotFaceStyleSetting.shared.style
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                configuration.title
-                    .scaledFont(.subheadline.weight(.semibold))
-                    .foregroundStyle(.primary)
-                Spacer(minLength: 8)
-                Button {
-                    configuration.tip.invalidate(reason: .tipClosed)
-                } label: {
-                    Image(systemName: "xmark")
-                        .scaledFont(.caption.weight(.semibold))
-                        .foregroundStyle(.secondary)
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .padding(.vertical, -14)
-                .padding(.trailing, -12)
-                .accessibilityLabel(Text(AppLocalization.string("Close")))
-            }
-            if let message = configuration.message {
-                message
-                    .scaledFont(.footnote)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            HStack(spacing: 18) {
-                ForEach(BotFaceStyle.allCases) { style in
-                    Button {
-                        Haptics.selection()
-                        BotFaceStyleSetting.shared.style = style
-                    } label: {
-                        VStack(spacing: 6) {
-                            BotFaceShape(style: style)
-                                .fill(Color.conduitAccent.opacity(0.35))
-                                .overlay {
-                                    Image(systemName: "face.smiling")
-                                        .font(.system(size: 20, weight: .medium))
-                                        .foregroundStyle(Color.conduitAccent)
-                                }
-                                .overlay {
-                                    BotFaceShape(style: style)
-                                        .inset(by: -4)
-                                        .strokeBorder(Color.conduitAccent, lineWidth: 2)
-                                        .opacity(picked == style ? 1 : 0)
-                                }
-                                .frame(width: 44, height: 44)
-                                .padding(4)
-                            Text(style.title)
-                                .scaledFont(.caption.weight(picked == style ? .semibold : .regular))
-                                .foregroundStyle(picked == style ? Color.conduitAccent : .secondary)
-                        }
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(Text(style.title))
-                    .accessibilityAddTraits(picked == style ? .isSelected : [])
-                }
-                Spacer(minLength: 0)
-                Button {
-                    Haptics.selection()
-                    AvatarShapeTip.learned()
-                    openAppearance()
-                } label: {
-                    Text(AppLocalization.string("Open Appearance", table: .settings))
-                        .scaledFont(.subheadline.weight(.semibold))
-                        .foregroundStyle(Color.conduitAccent)
-                        .frame(minHeight: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("tip.avatarShape.appearance")
-            }
-        }
-        .padding(14)
-        .conduitGlassSurface(cornerRadius: 18, tint: .clear)
-    }
-}
