@@ -185,7 +185,7 @@ struct MarkupBlock: View {
         // Another page (the theme or text size changed, Try again) draws in
         // the same room and shows once it reports; a failure the page before
         // reported goes with it (`outcome`).
-        .onChange(of: key) {
+        .onChangeCompat(of: key) { _, _ in
             cardHeight.pageReplaced()
         }
         // Leaving the rendered page for Show Source unmounts the WKWebView;

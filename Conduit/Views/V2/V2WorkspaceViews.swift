@@ -1390,7 +1390,7 @@ struct WorkspaceFileSheet: View {
         }
         .onDisappear { explorer.keepsOpen = [] }
         // The viewed file went after a refresh, with no other tab to show.
-        .onChange(of: explorer.viewedGone) { dismiss() }
+        .onChangeCompat(of: explorer.viewedGone) { _, _ in dismiss() }
         // Back in the app: the file may have changed meanwhile (a scheduled
         // job, another app), so the open folders and the file are read again.
         .onChangeCompat(of: scenePhase) { old, phase in
@@ -1400,9 +1400,9 @@ struct WorkspaceFileSheet: View {
         }
         // The file read again: a draft without changes takes the new text,
         // and one with changes says the file moved on.
-        .onChange(of: shown.path) { revealedConfig = nil }
-        .onChange(of: explorer.viewed) { followHost() }
-        .onChange(of: explorer.preview) { followHost() }
+        .onChangeCompat(of: shown.path) { _, _ in revealedConfig = nil }
+        .onChangeCompat(of: explorer.viewed) { _, _ in followHost() }
+        .onChangeCompat(of: explorer.preview) { _, _ in followHost() }
         .alert(AppLocalization.string("Replace this file?", table: .chat), isPresented: Binding(
             get: { configToReplace != nil }, set: { if !$0 { configToReplace = nil } }
         )) {

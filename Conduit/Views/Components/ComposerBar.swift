@@ -603,15 +603,7 @@ struct ComposerBar: View {
     /// AppState and the draft. Split from `body` so the type checker takes
     /// the modifier chain in two parts.
     private var composerWithRequestHandlers: some View {
-        Group {
-            if #available(iOS 26.0, *) {
-                GlassEffectContainer(spacing: 16) {
-                    ComposerGlassContent(bar: self)
-                }
-            } else {
-                composerContent
-            }
-        }
+        composerContent
         // The voice button beside the resting bar centres on it.
         .background {
             GeometryReader { proxy in

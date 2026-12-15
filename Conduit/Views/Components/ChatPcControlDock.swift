@@ -51,7 +51,7 @@ struct ChatPcControlDock: View {
         .padding(.horizontal, 12)
         .padding(.bottom, shows ? 6 : 0)
         .animation(ConduitMotion.ease(reduceMotion: reduceMotion), value: controlling)
-        .onChange(of: openChatID) {
+        .onChangeCompat(of: openChatID) { _, _ in
             controlling = nil
             stopFailedOn = nil
         }

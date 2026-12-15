@@ -69,7 +69,7 @@ struct ChatPlanDock: View {
         // A new plan announces itself on the line, without opening over
         // the chat: a pulse, and a light tap. VoiceOver reads the line,
         // since its user may not be looking at it.
-        .onChange(of: cards.announcement) {
+        .onChangeCompat(of: cards.announcement) { _, _ in
             Haptics.light()
             if let plan = cards.plan, cards.showsPlan {
                 UIAccessibility.post(notification: .announcement, argument: PlanText.spoken(plan))
@@ -266,11 +266,7 @@ private struct PulsesWhileActive: ViewModifier {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func body(content: Content) -> some View {
-        if isOn, !reduceMotion {
-            content.symbolEffect(.pulse, options: .repeating)
-        } else {
-            content
-        }
+        content
     }
 }
 

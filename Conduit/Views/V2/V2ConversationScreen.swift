@@ -1073,11 +1073,11 @@ struct StripNeedsYou: ViewModifier {
             // A @Published publisher fires before the store holds the new
             // list: read it on the next turn of the main queue, once it does.
             .onReceive(appState.needsYou.$items.combineLatest(appState.needsYou.$otherDashboards).receive(on: DispatchQueue.main)) { _ in read() }
-            .onChange(of: appState.activeSessionId) { read() }
+            .onChangeCompat(of: appState.activeSessionId) { _, _ in read() }
             // A room takes the chat's place without changing the open chat:
             // its wait is on screen while it's open.
-            .onChange(of: appState.activeRoomSurface?.room.roomID) { read() }
-            .onChange(of: slot) { read() }
+            .onChangeCompat(of: appState.activeRoomSurface?.room.roomID) { _, _ in read() }
+            .onChangeCompat(of: slot) { _, _ in read() }
             // The list covers the chat, as the chat's other sheets do: what
             // comes in under it is read once it closes (#1579).
             .onChangeCompat(of: showsList) { _, covered in
