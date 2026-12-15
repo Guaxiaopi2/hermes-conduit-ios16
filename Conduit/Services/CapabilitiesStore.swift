@@ -13,7 +13,7 @@
 //
 
 import Foundation
-import Observation
+import Combine
 
 enum CapabilitiesStoreError: LocalizedError, Equatable {
     case notConnected
@@ -57,8 +57,7 @@ struct PluginInstallOutcome: Equatable {
 }
 
 @MainActor
-@Observable
-final class CapabilitiesStore {
+final class CapabilitiesStore : ObservableObject {
     /// The reads whose answers the tabs keep on the phone (#1533), per
     /// dashboard and profile, the plugin catalog once per dashboard.
     enum KeptRoute {
@@ -100,123 +99,123 @@ final class CapabilitiesStore {
     /// The lists showing their kept copy: each asks Hermes again when its
     /// tab shows, and a change made to one reads it again, since the read
     /// on its way was asked before the change and no longer commits.
-    private(set) var showsKept: Set<KeptList> = []
+    @Published private(set) var showsKept: Set<KeptList> = []
 
     // Skills
-    private(set) var officialSkills: [OfficialSkill] = []
+    @Published private(set) var officialSkills: [OfficialSkill] = []
     /// A read of the official skills is on its way, so the tab can say so.
-    private(set) var officialSkillsLoading = false
+    @Published private(set) var officialSkillsLoading = false
     /// The newest read of the official skills: only it clears the flag.
     /// Its own count, since a change bumps `skillsEpoch` without a read.
-    @ObservationIgnored private var officialSkillsRead = 0
+    private var officialSkillsRead = 0
     /// The last read of the official skills failed: with none shown, the
     /// tab says so with Try Again rather than "No skills yet".
-    private(set) var officialSkillsFailed = false
-    private(set) var skillInstalls: [String: CapabilityInstallState] = [:]
+    @Published private(set) var officialSkillsFailed = false
+    @Published private(set) var skillInstalls: [String: CapabilityInstallState] = [:]
     /// The skill hub, nil until read (or kept).
-    private(set) var skillHub: SkillHubSnapshot?
+    @Published private(set) var skillHub: SkillHubSnapshot?
     /// Hub skills the profile has installed, identifier -> name: from the
     /// hub's read or the latest search, so a search still marks them when
     /// the sources read failed.
-    private(set) var hubInstalled: [String: String] = [:]
-    private(set) var skillHubError: String?
+    @Published private(set) var hubInstalled: [String: String] = [:]
+    @Published private(set) var skillHubError: String?
     /// A Hermes without the hub's routes: Browse Skill Hub isn't offered.
-    private(set) var skillHubMissing = false
+    @Published private(set) var skillHubMissing = false
     /// Hub skills being removed, by name, and why one failed.
-    private(set) var skillRemovals: [String: CapabilityInstallState] = [:]
-    private(set) var skillsUpdate: CapabilityInstallState?
+    @Published private(set) var skillRemovals: [String: CapabilityInstallState] = [:]
+    @Published private(set) var skillsUpdate: CapabilityInstallState?
     /// Check for Updates' answer, nil until asked.
-    private(set) var hubSkillUpdates: HubSkillUpdatesState?
+    @Published private(set) var hubSkillUpdates: HubSkillUpdatesState?
 
     // Tools
     /// Tool name -> calls over the last year; nil until read.
-    private(set) var toolCalls: [String: Int]?
+    @Published private(set) var toolCalls: [String: Int]?
 
     // Connectors
-    private(set) var servers: [ConnectorServer] = []
-    private(set) var connectorCatalog: [ConnectorCatalogEntry] = []
-    private(set) var connectorsLoaded = false
-    private(set) var connectorsError: String?
-    private(set) var probes: [String: ConnectorProbe] = [:]
-    private(set) var probing: Set<String> = []
-    private(set) var connectorInstalls: [String: CapabilityInstallState] = [:]
+    @Published private(set) var servers: [ConnectorServer] = []
+    @Published private(set) var connectorCatalog: [ConnectorCatalogEntry] = []
+    @Published private(set) var connectorsLoaded = false
+    @Published private(set) var connectorsError: String?
+    @Published private(set) var probes: [String: ConnectorProbe] = [:]
+    @Published private(set) var probing: Set<String> = []
+    @Published private(set) var connectorInstalls: [String: CapabilityInstallState] = [:]
 
     // Plugins
-    private(set) var plugins: [AgentPluginRow] = []
-    private(set) var pluginCatalog: [PluginCatalogEntry] = []
+    @Published private(set) var plugins: [AgentPluginRow] = []
+    @Published private(set) var pluginCatalog: [PluginCatalogEntry] = []
     /// A read of the plugin catalog is on its way, so the tab can say so.
-    private(set) var pluginCatalogLoading = false
+    @Published private(set) var pluginCatalogLoading = false
     /// The newest read of the catalog: only it clears the flag. Its own
     /// count, since a change bumps `pluginsEpoch` without a read.
-    @ObservationIgnored private var pluginCatalogRead = 0
+    private var pluginCatalogRead = 0
     /// Bumped by a read and by a change to the catalog's installed flags: a
     /// read asked before such a change no longer commits. Turning a plugin on
     /// or off changes only the installed list (`pluginsEpoch`), so the
     /// catalog read on its way still lands.
-    @ObservationIgnored private var pluginCatalogEpoch = 0
+    private var pluginCatalogEpoch = 0
     /// The last read of the catalog failed: with none shown, the tab says
     /// so with Try Again rather than leaving the catalog out.
-    private(set) var pluginCatalogFailed = false
-    private(set) var pluginsLoaded = false
-    private(set) var pluginsError: String?
-    private(set) var pluginBusy: Set<String> = []
+    @Published private(set) var pluginCatalogFailed = false
+    @Published private(set) var pluginsLoaded = false
+    @Published private(set) var pluginsError: String?
+    @Published private(set) var pluginBusy: Set<String> = []
     /// A plugin change Hermes applies only after a gateway restart.
-    var pluginsNeedRestart = false
+    @Published var pluginsNeedRestart = false
     /// Hermes' catalog as it answers, its marks for the dashboard's own
     /// (default) profile: `pluginCatalog` is it with the profile's own.
-    @ObservationIgnored private var hermesPluginCatalog: [PluginCatalogEntry] = []
+    private var hermesPluginCatalog: [PluginCatalogEntry] = []
     /// The profile's own plugin list (`plugins.manage` `list`): what it has
     /// from the catalog. Nil until it answers.
-    private(set) var pluginRecords: PluginProfileRecords?
-    @ObservationIgnored private var pluginRecordsEpoch = 0
+    @Published private(set) var pluginRecords: PluginProfileRecords?
+    private var pluginRecordsEpoch = 0
     /// Hermes' plugin actions for a profile (`HermesClient.managePlugins`).
-    @ObservationIgnored private var pluginManager: PluginManager?
+    private var pluginManager: PluginManager?
     /// The installed list's read once Hermes' dashboard lets go of the one
     /// it kept from before a change.
-    @ObservationIgnored private var pluginsSettle: Task<Void, Never>?
+    private var pluginsSettle: Task<Void, Never>?
     /// A change waits for that read: until it runs, a refresh leaves the
     /// installed list alone, since Hermes would answer with its kept one.
-    @ObservationIgnored private var pluginsSettling = false
+    private var pluginsSettling = false
     /// Catalog entries installed since Hermes' dashboard last listed what
     /// the profile has: whichever read of the profile's own list wins
     /// lists them, so a slow one the settle read overtakes loses none.
-    @ObservationIgnored private var pendingInstalls: Set<String> = []
+    private var pendingInstalls: Set<String> = []
     /// Hermes' dashboard keeps its plugin list this long
     /// (`_PLUGINS_HUB_CACHE_TTL_SECONDS`, 5 s), and only its own routes
     /// clear it, so after a `plugins.manage` change the list is read again
     /// once it has passed: a read sooner brings back what the change undid.
-    @ObservationIgnored var hubSettleDelay: Duration = .milliseconds(5_500)
+    var hubSettleDelay: Duration = .milliseconds(5_500)
 
     /// One of Hermes' plugin actions (`plugins.manage`) for a profile.
     typealias PluginManager = @MainActor (_ action: String, _ profile: String, _ params: [String: Any]) async throws -> [String: Any]
 
-    @ObservationIgnored private weak var requester: (any DashboardJSONRequester)?
+    private weak var requester: (any DashboardJSONRequester)?
     /// Where the profile's answers are kept, and the dashboard's own.
-    @ObservationIgnored private var answers: KeptAnswers?
-    @ObservationIgnored private var dashboardAnswers: KeptAnswers?
-    private(set) var profile = "default"
+    private var answers: KeptAnswers?
+    private var dashboardAnswers: KeptAnswers?
+    @Published private(set) var profile = "default"
     /// Bumped on every profile or dashboard switch: work started before it
     /// commits nothing. An editor keeps the one it read under.
-    @ObservationIgnored private(set) var generation = 0
+    private(set) var generation = 0
     /// Bumped by every load of a list and every change made to it here: a
     /// load commits only if nothing newer touched its list meanwhile, so a
     /// refresh that answers late can't bring back an older list or undo a
     /// switch just flipped.
-    @ObservationIgnored private var skillsEpoch = 0
+    private var skillsEpoch = 0
     /// Bumped by every hub read and every install or removal: an answer
     /// asked before a newer one, or before a change, never puts back the
     /// installed skills it saw.
-    @ObservationIgnored private var skillHubEpoch = 0
+    private var skillHubEpoch = 0
     /// Bumped by each update check and each finished update, so a check
     /// that answers after the update ran doesn't list what it updated.
-    @ObservationIgnored private var hubUpdatesCheck = 0
-    @ObservationIgnored private var connectorsEpoch = 0
+    private var hubUpdatesCheck = 0
+    private var connectorsEpoch = 0
     /// The read whose list is showing.
-    @ObservationIgnored private var connectorsShownEpoch = 0
+    private var connectorsShownEpoch = 0
     /// Bumped when a server's entry is saved: a test that started before
     /// tested the old entry.
-    @ObservationIgnored private var probeEpochs: [String: Int] = [:]
-    @ObservationIgnored private var pluginsEpoch = 0
+    private var probeEpochs: [String: Int] = [:]
+    private var pluginsEpoch = 0
 
     /// A connector's probe stays fresh this long, as on Desktop.
     static let probeLifetime: TimeInterval = 300

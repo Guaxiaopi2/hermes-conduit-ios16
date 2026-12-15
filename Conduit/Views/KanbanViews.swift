@@ -388,7 +388,7 @@ struct KanbanView: View {
     init(columnsLayout: Bool = false, isPageShown: Bool = true) {
         self.columnsLayout = columnsLayout
         self.isPageShown = isPageShown
-        _store = State(initialValue: KanbanStore())
+        _store = StateObject(wrappedValue: KanbanStore())
     }
 
     /// Tests host the real board over a store whose service they supply.
@@ -402,7 +402,7 @@ struct KanbanView: View {
     /// up; the drawer's board takes each (`SidebarKanbanView`).
     @EnvironmentObject private var updates: V2ShownUpdates
     private var appState: AppState { updates.appState }
-    @State private var store: KanbanStore
+    @StateObject private var store: KanbanStore
     /// The dashboard (`serverIdentityKey`) the store was last pointed at.
     /// The board shows only once it matches, so nothing the store held
     /// before (or its empty state) is drawn: it's pointed before the first
@@ -822,27 +822,27 @@ struct KanbanView: View {
         }
         .sheet(item: $selectedTask) { task in
             KanbanTaskDetailView(task: task)
-                .environment(store)
+                .environmentObject(store)
                 .environmentObject(appState)
                 .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
         }
         .sheet(isPresented: $showNewTask) {
             KanbanTaskComposerView(initialStatus: newTaskStatus, expectedContext: newTaskContext)
-                .environment(store)
+                .environmentObject(store)
                 .environmentObject(appState)
                 .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
         }
         .sheet(isPresented: $showOrchestrationSettings) {
             KanbanOrchestrationSettingsSheet()
-                .environment(store)
+                .environmentObject(store)
                 .foldAwareDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
         }
         .sheet(isPresented: $showProfileRouting) {
             KanbanProfileRoutingScreen()
-                .environment(store)
+                .environmentObject(store)
                 .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
         }
@@ -852,14 +852,14 @@ struct KanbanView: View {
             // no loaded metadata exists.
             if let board = loadedBoardMetadata {
                 KanbanBoardEditorView(mode: .settings(board: board), includeArchived: includeArchived)
-                    .environment(store)
+                    .environmentObject(store)
                     .presentationDetents([.large])
                     .presentationDragIndicator(.visible)
             }
         }
         .sheet(isPresented: $showNewBoard) {
             KanbanBoardEditorView(mode: .create, includeArchived: includeArchived)
-                .environment(store)
+                .environmentObject(store)
                 .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
         }
@@ -870,7 +870,7 @@ struct KanbanView: View {
                 tenantFilter: $tenantFilter,
                 groupRunningByProfile: $groupRunningByProfile
             )
-            .environment(store)
+            .environmentObject(store)
             .foldAwareDetents([.medium])
             .presentationDragIndicator(.visible)
         }

@@ -53,13 +53,12 @@ enum BotFaceStyle: String, CaseIterable, Identifiable, Sendable {
 
 /// The picked face shape. Observable, so a view that drew a `BotFaceShape()`
 /// draws again when the pick changes, without each view reading a setting.
-@Observable
-final class BotFaceStyleSetting: @unchecked Sendable {
+final class BotFaceStyleSetting: ObservableObject, @unchecked Sendable {
     static let shared = BotFaceStyleSetting()
 
-    @ObservationIgnored private let defaults: UserDefaults
+    private let defaults: UserDefaults
 
-    var style: BotFaceStyle {
+    @Published var style: BotFaceStyle {
         didSet {
             defaults.set(style.rawValue, forKey: BotFaceStyle.storageKey)
             // Picked, here or in the tip: the tip has done its job.

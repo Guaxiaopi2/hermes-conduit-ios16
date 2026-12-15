@@ -13,15 +13,14 @@ import TipKit
 /// one window doesn't hold a tip in another. Conduit for desktop's tips
 /// (`state/tips.ts`) take turns in the same order.
 @MainActor
-@Observable
-final class TipQueue {
+final class TipQueue : ObservableObject {
     static let shared = TipQueue()
 
     /// Every tip, in the order they take turns when two could show.
     nonisolated static let order: [String] = [BotsHomeGesturesTip().id, AvatarShapeTip().id]
 
     /// Ready places, by tip id, each with how many places hold it.
-    private var ready: [String: Int] = [:]
+    @Published private var ready: [String: Int] = [:]
 
     /// Whether `id`'s card shows now (its place still has to be ready).
     func shows(_ id: String) -> Bool {

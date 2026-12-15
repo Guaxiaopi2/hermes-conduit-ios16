@@ -86,6 +86,9 @@ final class GPTLiveAutomaticMemoryBinding {
 @MainActor
 final class AppState: ObservableObject {
 
+    /// iOS 16 compat: ChatState is an ObservableObject, republish its changes as ours.
+    private var compatChatChanges: AnyCancellable?
+
     // MARK: - Connection
 
     /// The dashboard on screen's live state (`DashboardRuntime`): its
@@ -4249,6 +4252,9 @@ final class AppState: ObservableObject {
         sessionPresentationCache.prewarm()
         installRichDiffReader()
         installRichReviewReader()
+        self.compatChatChanges = ChatState.anyChange.sink { [weak self] _ in
+            self?.objectWillChange.send()
+        }
     }
 
     /// A call that failed in the car for a reason the car couldn't name

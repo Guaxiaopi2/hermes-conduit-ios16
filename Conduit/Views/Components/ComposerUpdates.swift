@@ -1,6 +1,5 @@
 import Combine
 import Foundation
-import Observation
 
 /// Everything ComposerBar's body reads from AppState. The composer redraws
 /// when one of these changes, not on every AppState publish: rebuilding it
@@ -183,21 +182,13 @@ final class ComposerUpdates: ObservableObject {
 
     /// The inputs, read so that the first change to any observed property
     /// they read (the chat's) schedules a check.
+    /// iOS 16: no Observation framework. ChatState changes republish through
+    /// AppState.objectWillChange (see ChatState.anyChange), so a plain read
+    /// is enough here.
     private func watchedInputs() -> ComposerInputs {
         isWatching = true
         watchGeneration &+= 1
-        let generation = watchGeneration
-        return withObservationTracking {
-            ComposerInputs(appState, chat: chat)
-        } onChange: { [weak self] in
-            if Thread.isMainThread {
-                MainActor.assumeIsolated { self?.watchedChange(generation) }
-            } else {
-                DispatchQueue.main.async { [weak self] in
-                    MainActor.assumeIsolated { self?.watchedChange(generation) }
-                }
-            }
-        }
+        return ComposerInputs(appState, chat: chat)
     }
 
     private func watchedChange(_ generation: Int) {
