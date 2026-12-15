@@ -166,7 +166,7 @@ struct KanbanOrchestrationSettingsSheet: View {
             // The sheet may open before orchestration data lands (e.g. right
             // after launch); re-seed the moment it arrives. seedOnce is
             // idempotent, so a later remediation is a no-op.
-            .onChange(of: store.orchestration) { _, _ in
+            .onChangeCompat(of: store.orchestration) { _, _ in
                 seedOnce()
             }
         }

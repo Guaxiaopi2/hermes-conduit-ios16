@@ -118,7 +118,7 @@ struct StreamingText: View {
             if isLargeStream {
                 largeBody
                     .onAppear { updateTarget(text) }
-                    .onChange(of: text) { _, newText in updateTarget(newText) }
+                    .onChangeCompat(of: text) { _, newText in updateTarget(newText) }
             } else {
                 smallBody
             }
@@ -159,10 +159,10 @@ struct StreamingText: View {
                 )
             }
         }
-        .onChange(of: text) { _, newText in
+        .onChangeCompat(of: text) { _, newText in
             updateTarget(newText)
         }
-        .onChange(of: reduceMotion) { _, shouldReduceMotion in
+        .onChangeCompat(of: reduceMotion) { _, shouldReduceMotion in
             if shouldReduceMotion {
                 visibleCharacters = targetCharacters
                 revealDates = []
@@ -309,7 +309,7 @@ struct StreamingText: View {
             \.markupDrawsInPlace,
             markupDrawsInPlace && !MarkdownLargeDocumentPolicy.isLargeDocument(largeAccumulated)
         )
-        .onChange(of: reduceMotion) { _, shouldReduceMotion in
+        .onChangeCompat(of: reduceMotion) { _, shouldReduceMotion in
             if shouldReduceMotion {
                 revealAllLargeImmediately()
             } else {
@@ -319,7 +319,7 @@ struct StreamingText: View {
         // When the stream ends while no reveal tick is running (under Reduce
         // Motion, or when the reveal cursor is already caught up), drain the
         // scanner directly so a closing fence still promotes cleanly.
-        .onChange(of: active) { _, isActive in
+        .onChangeCompat(of: active) { _, isActive in
             guard !isActive, largeScanner.hasPendingLine else { return }
             if reduceMotion || largeRevealedChars >= largeAccumulatedChars {
                 largeScanner.finish()

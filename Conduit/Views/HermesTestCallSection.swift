@@ -59,7 +59,7 @@ struct HermesTestCallSection: View {
         }
         // Another profile's or dashboard's result isn't this one's (two
         // dashboards both have a "default").
-        .onChange(of: owner) { _, _ in
+        .onChangeCompat(of: owner) { _, _ in
             result = nil
             failure = nil
         }

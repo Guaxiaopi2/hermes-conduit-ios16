@@ -172,10 +172,10 @@ private struct SheetAboveAll<Item: Identifiable, Sheet: View>: ViewModifier {
             )) { shown in
                 sheet(shown)
             }
-            .onChange(of: currentEnvironment, initial: true) { _, env in
+            .onChangeCompat(of: currentEnvironment, initial: true) { _, env in
                 host.updateEnvironment(env)
             }
-            .onChange(of: item.map { AnyHashable($0.id) }, initial: true) { _, id in
+            .onChangeCompat(of: item.map { AnyHashable($0.id) }, initial: true) { _, id in
                 follow(id)
             }
     }

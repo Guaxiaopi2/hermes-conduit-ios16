@@ -191,7 +191,7 @@ struct MarkupBlock: View {
         // Leaving the rendered page for Show Source unmounts the WKWebView;
         // clear `cardHeight`'s prior drawn state immediately so returning to
         // Image mounts cleanly once and re-arms the draw timeout.
-        .onChange(of: showsSource) { _, isShowingSource in
+        .onChangeCompat(of: showsSource) { _, isShowingSource in
             if isShowingSource {
                 cardHeight.pageReplaced()
             }

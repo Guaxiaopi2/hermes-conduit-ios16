@@ -131,11 +131,11 @@ struct ModelPageProviders: View {
             _ = try? await appState.loadHelperModels()
             helpersRead = true
         }
-        .onChange(of: service.changes) { _, _ in
+        .onChangeCompat(of: service.changes) { _, _ in
             onChange()
             Task { await reloadCatalog() }
         }
-        .onChange(of: refresh) { _, _ in
+        .onChangeCompat(of: refresh) { _, _ in
             guard !picking else { return }
             Task { await reloadCatalog() }
         }
@@ -246,7 +246,7 @@ struct ProvidersSettingsSection: View {
             AddProviderSheet(service: service, retryCatalog: { await context.reloadCatalog() })
                 .environmentObject(appState)
         }
-        .onChange(of: appState.activeDashboardID) { _, _ in
+        .onChangeCompat(of: appState.activeDashboardID) { _, _ in
             adding = false
         }
     }
@@ -691,7 +691,7 @@ struct ProviderDetailPage: View {
             }
         }
         .navigationTitle(service.entry(entryID)?.name ?? "")
-        .onChange(of: appState.activeDashboardID) { _, _ in
+        .onChangeCompat(of: appState.activeDashboardID) { _, _ in
             confirmingRemove = false
         }
         // Opened before the providers list's read again landed, which
@@ -895,7 +895,7 @@ private struct ProviderKeyEditor: View {
                     .accessibilityIdentifier("settings.providers.key.replace")
             }
         }
-        .onChange(of: appState.activeDashboardID) { _, _ in
+        .onChangeCompat(of: appState.activeDashboardID) { _, _ in
             confirmingUnshare = false
             confirmingRemoveKey = false
         }

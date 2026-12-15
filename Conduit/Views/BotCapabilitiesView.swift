@@ -330,7 +330,7 @@ struct BotMcpServersView: View {
             // task is already done, so this does nothing.
             .onDisappear { signInTask?.cancel() }
         }
-        .onChange(of: appState.activeDashboardID) { _, _ in
+        .onChangeCompat(of: appState.activeDashboardID) { _, _ in
             keysEntry = nil
             addingServer = false
             browser = nil

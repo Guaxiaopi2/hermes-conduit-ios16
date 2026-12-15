@@ -44,7 +44,7 @@ struct ChatFolderPicker: ViewModifier {
             // Another chat came on screen (a notification, a link): the picker,
             // and a refusal shown or held for it, were the last one's. The same
             // chat under a new runtime id keeps them.
-            .onChange(of: appState.activeSessionId) { _, _ in
+            .onChangeCompat(of: appState.activeSessionId) { _, _ in
                 if let chat = failedChat, !isOnScreen(chat) {
                     pendingFolderMoveFailure = nil
                     folderMoveFailure = nil

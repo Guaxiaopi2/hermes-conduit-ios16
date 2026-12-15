@@ -92,7 +92,7 @@ struct LocalLivePersonalityToggle: View {
         Text(AppLocalization.string("Your fast model talks with the personality in this profile's SOUL.md, without reading out actions or emoji. SOUL.md is sent to your fast model's server with the conversation, and a long one can slow a small model's first words. Applies to the next call.", table: .voice))
             .scaledFont(.caption)
             .foregroundStyle(.secondary)
-            .onChange(of: model.personality) { _, newValue in personality = newValue }
+            .onChangeCompat(of: model.personality) { _, newValue in personality = newValue }
     }
 }
 
@@ -119,7 +119,7 @@ struct LocalLiveSpeakerBargeInToggle: View {
         Text(AppLocalization.string("Experimental. Keeps the microphone open while your speech server talks on the phone's speaker or in the car, with iOS echo cancellation, so you can cut in by speaking. Headphones and AirPods always allow this. Turn it off if the call keeps cutting itself off. Shared by Qwen Live, Gemini Live, Grok Live, Local Live and Classic voice. Applies to the next conversation.", table: .voice) + " " + AppLocalization.string("Calls from Hermes don't use it, so their voice starts right away.", table: .voice))
             .scaledFont(.caption)
             .foregroundStyle(.secondary)
-            .onChange(of: model.speakerBargeIn) { _, newValue in speakerBargeIn = newValue }
+            .onChangeCompat(of: model.speakerBargeIn) { _, newValue in speakerBargeIn = newValue }
     }
 }
 
@@ -160,7 +160,7 @@ struct LocalLiveOwnModelToggle: View {
                         .accessibilityIdentifier("voice.localLive.ownModel.saveError")
                 }
             }
-            .onChange(of: service.isLoading) { _, loading in
+            .onChangeCompat(of: service.isLoading) { _, loading in
                 guard !loading, readFailed else { return }
                 Task {
                     let status = await service.speechServerVoiceStatus()
@@ -274,7 +274,7 @@ struct LocalLiveFrontModelSettingsView: View {
         .task(id: service.profile) { await load() }
         // After a read that failed, the page's next check (its Check again
         // too) asks the host again.
-        .onChange(of: service.isLoading) { _, loading in
+        .onChangeCompat(of: service.isLoading) { _, loading in
             guard !loading, readFailed else { return }
             Task { await read() }
         }

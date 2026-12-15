@@ -154,14 +154,14 @@ struct BotRosterView: View {
         // started: nothing was made.
         // A room Hermes is making settles when it answers (createNewRoom),
         // so its id is kept for a retry.
-        .onChange(of: shell.isTabActive) { _, active in
+        .onChangeCompat(of: shell.isTabActive) { _, active in
             if !active, !creatingNewRoom { newRoom.clear() }
         }
         // Hidden or covered, it draws none of AppState's changes, so a
         // sign-out and sign-in to the same dashboard leaves
         // rosterRefreshKey as it was and groups unprobed: shown again, it
         // probes them.
-        .onChange(of: Self.isShown(in: shell)) { _, shown in
+        .onChangeCompat(of: Self.isShown(in: shell)) { _, shown in
             groupProbe.show(
                 shown, connected: appState.isConnected, phase: appState.groupChatPhase,
                 settled: { [updates] in await updates.settled() },
@@ -169,16 +169,16 @@ struct BotRosterView: View {
             )
         }
         .onDisappear { groupProbe.cancel() }
-        .onChange(of: canStartRoomHere) { _, can in
+        .onChangeCompat(of: canStartRoomHere) { _, can in
             if !can, !creatingNewRoom { newRoom.clear() }
         }
-        .onChange(of: visibleBotNames) { _, _ in
+        .onChangeCompat(of: visibleBotNames) { _, _ in
             let kept = newRoom.pruned(visible: visibleBotNames + newRoomFar.map(\.id))
             if kept != newRoom { newRoom = kept }
         }
         // A new bot or name is a new try: the last one's error goes.
-        .onChange(of: newRoom.names) { _, _ in newRoomError = nil }
-        .onChange(of: newRoom.name) { _, _ in newRoomError = nil }
+        .onChangeCompat(of: newRoom.names) { _, _ in newRoomError = nil }
+        .onChangeCompat(of: newRoom.name) { _, _ in newRoomError = nil }
         // Its rooms' tiles draw their own dashboard's bots, a far room
         // open in place or not.
         .environment(\.readsOpenRoomRuntime, false)
@@ -284,7 +284,7 @@ struct BotRosterView: View {
                 .environmentObject(appState)
         }
         // A Bot Chat opened from here that didn't open says why here.
-        .onChange(of: appState.botsListNotice, initial: true) { _, notice in
+        .onChangeCompat(of: appState.botsListNotice, initial: true) { _, notice in
             guard let notice else { return }
             appState.botsListNotice = nil
             // Connected again meanwhile: nothing left to say.
@@ -294,7 +294,7 @@ struct BotRosterView: View {
         // Another dashboard's or profile's list: this one's notice isn't about it.
         // Another Hermes: a group sheet or Remove asked about this one's
         // group must not act on the next one's.
-        .onChange(of: appState.activeDashboardID) { _, _ in
+        .onChangeCompat(of: appState.activeDashboardID) { _, _ in
             managementNotice = nil
             presentedDesktopGroup = nil
             pendingDesktopRemoval = nil
@@ -302,10 +302,10 @@ struct BotRosterView: View {
             categoryPrompt = nil
             pendingCategoryDelete = nil
         }
-        .onChange(of: appState.activeProfile) { _, _ in managementNotice = nil }
+        .onChangeCompat(of: appState.activeProfile) { _, _ in managementNotice = nil }
         // "Connect to Hermes" is over once it's connected (Eric, 2026-11-16:
         // it stayed up over a connected Bots Home).
-        .onChange(of: appState.isConnected, initial: true) { _, connected in
+        .onChangeCompat(of: appState.isConnected, initial: true) { _, connected in
             if connected, managementNotice == AppState.connectToChatWithBotsMessage { managementNotice = nil }
         }
         .sheet(item: $overviewBot, onDismiss: {
@@ -433,7 +433,7 @@ struct BotRosterView: View {
             guard !Task.isCancelled else { return }
             await appState.followLinkedRoomApprovalsOnScreen()
         }
-        .onChange(of: createRequest?.wrappedValue ?? false) { _, requested in
+        .onChangeCompat(of: createRequest?.wrappedValue ?? false) { _, requested in
             guard requested else { return }
             createRequest?.wrappedValue = false
             guard canManageBots else { return }
@@ -1223,7 +1223,7 @@ struct BotRosterView: View {
         // every dashboard's bots are in, so one read first never fixes the
         // order of the ones still on their way.
         .onAppear { appState.settleCombinedBotsHomeOrder(shown) }
-        .onChange(of: shown) { _, ids in appState.settleCombinedBotsHomeOrder(ids) }
+        .onChangeCompat(of: shown) { _, ids in appState.settleCombinedBotsHomeOrder(ids) }
     }
 
     /// Another combined dashboard's bot on Bots Home. `arranges`: false
@@ -2019,11 +2019,11 @@ struct BotRosterView: View {
         // field), as a drag of a chat does.
         .scrollDismissesKeyboard(.immediately)
         .onAppear { BotsHomeGesturesTip.hasBotsToArrange = visibleBots.count >= 2 }
-        .onChange(of: visibleBots.count) { _, count in BotsHomeGesturesTip.hasBotsToArrange = count >= 2 }
+        .onChangeCompat(of: visibleBots.count) { _, count in BotsHomeGesturesTip.hasBotsToArrange = count >= 2 }
         // Reorder Bots, or a room begun from a menu or a drop: the person
         // has found the gestures' menu, so the tip goes.
-        .onChange(of: showingReorder) { _, showing in if showing { BotsHomeGesturesTip.learned() } }
-        .onChange(of: newRoom.isEmpty) { _, empty in if !empty { BotsHomeGesturesTip.learned() } }
+        .onChangeCompat(of: showingReorder) { _, showing in if showing { BotsHomeGesturesTip.learned() } }
+        .onChangeCompat(of: newRoom.isEmpty) { _, empty in if !empty { BotsHomeGesturesTip.learned() } }
         // Each bot's chats' Running and waits, read while Bots Home shows:
         // the Chats list's poll stops here.
         // The other combined dashboards' rosters, when theirs are older

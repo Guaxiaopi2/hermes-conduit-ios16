@@ -98,7 +98,7 @@ struct ComposerVoiceMessageButton: View {
             .gesture(holdToRecord)
             // A press the system took away never reaches onEnded. A turn
             // later, so a normal release's onEnded goes first.
-            .onChange(of: isPressing) { _, pressing in
+            .onChangeCompat(of: isPressing) { _, pressing in
                 guard !pressing else { return }
                 Task { @MainActor in finishPress(cancelled: true) }
             }

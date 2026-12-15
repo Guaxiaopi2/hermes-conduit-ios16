@@ -343,7 +343,7 @@ struct KanbanTaskDetailView: View {
             // already refuses to overwrite active saves/comments/requeues,
             // in-flight loads, and unsaved local drafts. Unrelated task IDs
             // never wake this surface.
-            .onChange(of: store.liveInvalidation) { _, invalidation in
+            .onChangeCompat(of: store.liveInvalidation) { _, invalidation in
                 guard KanbanLiveUpdateSupport.shouldRefreshDetail(
                     invalidation: invalidation,
                     currentStamp: store.loadedContextStamp,
@@ -352,7 +352,7 @@ struct KanbanTaskDetailView: View {
                 ) else { return }
                 Task { await loadDetail() }
             }
-            .onChange(of: displayedTaskID) { _, newValue in
+            .onChangeCompat(of: displayedTaskID) { _, newValue in
                 guard newValue != detail?.task.id else { return }
                 // Identity switch (dependency tap): drop everything the old
                 // identity owned BEFORE the replacement load starts, so the
@@ -418,7 +418,7 @@ struct KanbanTaskDetailView: View {
                     .environmentObject(appState)
                     .foldAwareDetents([.medium, .large])
             }
-            .onChange(of: showModelSheet) { wasOpen, nowOpen in
+            .onChangeCompat(of: showModelSheet) { wasOpen, nowOpen in
                 guard !nowOpen, wasOpen else { return }
                 defer { modelOverrideSession = nil }
                 // THREE conceptually separate concerns (V2 correctness):
@@ -468,7 +468,7 @@ struct KanbanTaskDetailView: View {
             } message: { _ in
                 Text(KanbanTriageActionsPolicy.decomposeConfirmationMessage)
             }
-            .onChange(of: appState.activeDashboardID) { _, _ in
+            .onChangeCompat(of: appState.activeDashboardID) { _, _ in
                 fullText = nil
                 showReassignSheet = false
                 modelOverrideSession = nil
@@ -480,7 +480,7 @@ struct KanbanTaskDetailView: View {
             // staged triage action AND any completion marker are now foreign.
             // The confirm-time store stamp revalidation remains the hard
             // boundary.
-            .onChange(of: store.loadedBoardSlug) { _, _ in
+            .onChangeCompat(of: store.loadedBoardSlug) { _, _ in
                 pendingDecompose = nil
                 completedTriageMutation = nil
             }

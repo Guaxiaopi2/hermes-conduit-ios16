@@ -80,7 +80,7 @@ struct HermesUpdateSection: View {
             default: break
             }
         }
-        .onChange(of: state, initial: true) { previous, state in
+        .onChangeCompat(of: state, initial: true) { previous, state in
             if case .checked(let check) = state { lastCheck = check }
             if case .updated(let version) = state {
                 if let version { lastCheck?.currentVersion = version } else { lastCheck = nil }

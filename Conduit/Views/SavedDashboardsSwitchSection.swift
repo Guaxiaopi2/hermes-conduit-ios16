@@ -66,7 +66,7 @@ struct SavedDashboardsSwitchSection: View {
         // A switch closes the sheet once the dashboard is connected: its
         // chat list, and the chat it was in, keep coming in behind it
         // (a 600-chat list takes seconds), which the sheet held up.
-        .onChange(of: appState.isConnected) { _, connected in closeOnSwitchedDashboardConnected(connected) }
+        .onChangeCompat(of: appState.isConnected) { _, connected in closeOnSwitchedDashboardConnected(connected) }
         .callEndingSwitchConfirmation($pendingCallEndingSwitch)
     }
 

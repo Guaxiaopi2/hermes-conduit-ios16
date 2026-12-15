@@ -109,7 +109,7 @@ struct ProfilePickerSheet: View {
             // old, since Desktop or another device may have changed one.
             .task { await appState.refreshBotRosterAndStalePictures() }
             .task { dashboardRows = SavedDashboardRowModel.rows(appState) }
-            .onChange(of: appState.savedDashboardRegistry) { _, _ in dashboardRows = SavedDashboardRowModel.rows(appState) }
+            .onChangeCompat(of: appState.savedDashboardRegistry) { _, _ in dashboardRows = SavedDashboardRowModel.rows(appState) }
             .toolbar(.hidden, for: .navigationBar)
             .safeAreaInset(edge: .top, spacing: 0) {
                 ConduitSheetHeader(title: AppLocalization.string("Profiles"), close: { dismiss() })
@@ -253,12 +253,12 @@ private struct ProfilePickerRow: View {
             matching: .any(of: [.images, .videos]),
             preferredItemEncoding: .current
         )
-        .onChange(of: pickedMotion) { _, item in
+        .onChangeCompat(of: pickedMotion) { _, item in
             guard let item else { return }
             pickedMotion = nil
             saveAnimation(item)
         }
-        .onChange(of: pickedImage) { _, newImage in
+        .onChangeCompat(of: pickedImage) { _, newImage in
             guard let newImage else { return }
             pickedImage = nil
             savePhoto(newImage)

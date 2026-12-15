@@ -520,19 +520,19 @@ struct SessionList: View {
             // (issue 2706), as V2's Chats list does.
             .overlay { ChatListUpdatingPill(isUpdating: appState.showsChatListUpdating(overProjects: showingProjects)) }
             .onAppear { revealActiveNestAncestors() }
-            .onChange(of: appState.activeSessionId) { _, _ in revealActiveNestAncestors() }
+            .onChangeCompat(of: appState.activeSessionId) { _, _ in revealActiveNestAncestors() }
             // The row list covers a parent arriving, leaving, or changing
             // shape; a stored id backfilled into it can parent a row
             // without changing any id.
-            .onChange(of: displayedSessions) { _, _ in revealActiveNestAncestors() }
+            .onChangeCompat(of: displayedSessions) { _, _ in revealActiveNestAncestors() }
             // Pinning a row moves it out of the nest it sat in.
-            .onChange(of: appState.pinnedSessionIDs) { _, _ in revealActiveNestAncestors() }
+            .onChangeCompat(of: appState.pinnedSessionIDs) { _, _ in revealActiveNestAncestors() }
             // Tags and call-chat links can parent a row without changing
             // the row list, so the reveal re-runs when they land too.
-            .onChange(of: appState.voiceSessionTagsByKey) { _, _ in revealActiveNestAncestors() }
-            .onChange(of: appState.voiceCallChatLinksRevision) { _, _ in revealActiveNestAncestors() }
+            .onChangeCompat(of: appState.voiceSessionTagsByKey) { _, _ in revealActiveNestAncestors() }
+            .onChangeCompat(of: appState.voiceCallChatLinksRevision) { _, _ in revealActiveNestAncestors() }
             // Nest keys are ids, which another profile can reuse.
-            .onChange(of: appState.activeProfile) { _, _ in
+            .onChangeCompat(of: appState.activeProfile) { _, _ in
                 expandedNestIDs = []
                 revealLatch = NestRevealLatch()
                 revealActiveNestAncestors()
@@ -588,7 +588,7 @@ struct SessionList: View {
             await appState.runChatListPolling()
         }
         // Back in the app over the list: an old read is read again.
-        .onChange(of: scenePhase) { _, phase in
+        .onChangeCompat(of: scenePhase) { _, phase in
             if phase == .active { appState.chatListBecameActive() }
         }
         .sheet(item: $projectPendingRename) { project in
@@ -2142,7 +2142,7 @@ private struct ProjectSessionsSheet: View {
             }
         }
         .task(id: project.id) { await load() }
-        .onChange(of: appState.isConnected) { _, isConnected in
+        .onChangeCompat(of: appState.isConnected) { _, isConnected in
             guard isConnected, detail == nil else { return }
             Task { await load() }
         }
@@ -2323,8 +2323,8 @@ struct ProjectCreateSheet: View {
             }
             // A failed create's message goes once the name or folders
             // change, so it never stands in for the current problem.
-            .onChange(of: name) { _, _ in clearStaleMessage() }
-            .onChange(of: folders) { _, _ in clearStaleMessage() }
+            .onChangeCompat(of: name) { _, _ in clearStaleMessage() }
+            .onChangeCompat(of: folders) { _, _ in clearStaleMessage() }
             .navigationTitle("New Project")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -3073,8 +3073,8 @@ struct CronJobDetailSheet: View {
         // actions and its runs' chats would go to a Hermes that has neither
         // (issue 4268). It is its profile's too: after a profile change its
         // actions would name the new profile with this job's id.
-        .onChange(of: appState.activeDashboardID) { _, _ in dismiss() }
-        .onChange(of: appState.activeProfile) { _, _ in dismiss() }
+        .onChangeCompat(of: appState.activeDashboardID) { _, _ in dismiss() }
+        .onChangeCompat(of: appState.activeProfile) { _, _ in dismiss() }
     }
 }
 

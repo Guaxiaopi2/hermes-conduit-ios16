@@ -259,10 +259,10 @@ struct V2ProjectPage: View {
             V2ListCallBar()
         }
         .environmentObject(updates)
-        .onChange(of: visibility, initial: true) { was, now in
+        .onChangeCompat(of: visibility, initial: true) { was, now in
             updates.follow(now, from: was)
         }
-        .onChange(of: shell.hasChatBeside, initial: true) { _, beside in
+        .onChangeCompat(of: shell.hasChatBeside, initial: true) { _, beside in
             updates.coalesces = beside
         }
         // Read again when the chats list's catalog changes: beside the open
@@ -297,7 +297,7 @@ struct V2ProjectPage: View {
                 do { try await Task.sleep(for: .seconds(3600)) } catch { return }
             }
         }
-        .onChange(of: appState.isConnected) { _, isConnected in
+        .onChangeCompat(of: appState.isConnected) { _, isConnected in
             guard isConnected else { return }
             Task { await reload(force: true) }
         }

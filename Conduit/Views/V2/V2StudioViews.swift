@@ -793,7 +793,7 @@ private struct StudioWatch: View {
                 .lineLimit(1...5)
                 .focused($writing)
                 .textFieldStyle(.roundedBorder)
-                .onChange(of: writing) { _, now in
+                .onChangeCompat(of: writing) { _, now in
                     // The moment, and the Cut, where it stood when the person began writing.
                     if now, model.noteAt == nil {
                         player?.pause()
@@ -1306,7 +1306,7 @@ private struct StudioAgentChat: View {
                     .padding(16)
                 }
                 .onAppear { reader.scrollTo(lines.count - 1, anchor: .bottom) }
-                .onChange(of: lines.count) { _, count in
+                .onChangeCompat(of: lines.count) { _, count in
                     withAnimation { reader.scrollTo(count - 1, anchor: .bottom) }
                 }
             }
@@ -1522,7 +1522,7 @@ private struct StudioNeedRow: View {
             try? await Task.sleep(nanoseconds: 2_000_000_000)
             copied = false
         }
-        .onChange(of: picked) { _, item in
+        .onChangeCompat(of: picked) { _, item in
             guard let item else { return }
             picked = nil
             Task { await model.add(need: need.id, client) { try await StudioPick.file(from: item) } }
@@ -1551,7 +1551,7 @@ private struct StudioAddOwn: View {
                   systemImage: "plus")
         }
         .disabled(model.sending)
-        .onChange(of: picked) { _, item in
+        .onChangeCompat(of: picked) { _, item in
             guard let item else { return }
             picked = nil
             Task { await model.add(need: nil, client) { try await StudioPick.file(from: item) } }

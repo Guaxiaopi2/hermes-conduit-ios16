@@ -962,7 +962,7 @@ struct KanbanView: View {
         // Proactive disarm: when the loaded board identity changes, any
         // staged destructive confirmation is now foreign. (The confirm-time
         // ownership check below remains the hard boundary.)
-        .onChange(of: store.loadedBoardSlug) { _, _ in
+        .onChangeCompat(of: store.loadedBoardSlug) { _, _ in
             // The open task belongs to the board it was opened on: its edits
             // would land on a same-id task of the new board.
             if selectedTask != nil,
@@ -991,7 +991,7 @@ struct KanbanView: View {
             // is owned by the previous board/server context.
             exitSelectionMode()
         }
-        .onChange(of: serverIdentityKey) { _, _ in
+        .onChangeCompat(of: serverIdentityKey) { _, _ in
             // Server changed: the admin sheets belonged to the old server.
             showOrchestrationSettings = false
             showProfileRouting = false
@@ -1008,21 +1008,21 @@ struct KanbanView: View {
         }
         // Another board: no lane carries over. Here, not on the board
         // itself, which isn't up while the next board loads.
-        .onChange(of: store.resolvedSelectedBoardSlug) { _, _ in
+        .onChangeCompat(of: store.resolvedSelectedBoardSlug) { _, _ in
             clearLanes()
         }
         // V3C: the authoritative board keeps polling during selection mode;
         // prune ghost selections against it (never transfer by index).
-        .onChange(of: store.board) { _, _ in
+        .onChangeCompat(of: store.board) { _, _ in
             pruneSelectionAgainstBoard()
         }
         // A task to show (a Pulse card's), once the board is up and showing.
-        .onChange(of: appState.kanbanTaskOpenRequest, initial: true) { _, _ in openRequestedTask() }
-        .onChange(of: store.loadedBoardSlug) { _, _ in openRequestedTask() }
-        .onChange(of: isPageShown) { _, shown in
+        .onChangeCompat(of: appState.kanbanTaskOpenRequest, initial: true) { _, _ in openRequestedTask() }
+        .onChangeCompat(of: store.loadedBoardSlug) { _, _ in openRequestedTask() }
+        .onChangeCompat(of: isPageShown) { _, shown in
             if !shown { foldOpenedLanes() }
         }
-        .onChange(of: shell.isTabActive) { _, isActive in
+        .onChangeCompat(of: shell.isTabActive) { _, isActive in
             if !isActive { foldOpenedLanes() }
             // Leaving Tasks before the task could open drops the request, so it never opens unasked later.
             if !isActive, let request = appState.kanbanTaskOpenRequest, openingRequest != request.id {
@@ -1030,7 +1030,7 @@ struct KanbanView: View {
             }
             openRequestedTask()
         }
-        .onChange(of: store.isLoading) { wasLoading, isLoading in
+        .onChangeCompat(of: store.isLoading) { wasLoading, isLoading in
             // A load that just failed with no board to show: the request can't open.
             if wasLoading, !isLoading, store.loadedBoardSlug == nil, store.errorMessage != nil,
                appState.kanbanTaskOpenRequest != nil, openingRequest != appState.kanbanTaskOpenRequest?.id {
@@ -1245,7 +1245,7 @@ struct KanbanView: View {
         }
         // Folding to a book or opening flat keeps the lane in view: as a
         // book the board scrolls by pages, known by their first lane.
-        .onChange(of: layout?.book?.perPage) { old, _ in
+        .onChangeCompat(of: layout?.book?.perPage) { old, _ in
             // The board's scroll view is a new one after the change, which
             // starts at its leading edge: scroll it to the lane once it's up.
             guard let target = KanbanFoldBoardLayout.laneAfterFold(
@@ -1263,7 +1263,7 @@ struct KanbanView: View {
         }
         // A lane that left the board, or another board, starts the board at
         // its leading edge rather than at a lane id that isn't there.
-        .onChange(of: columns.map(\.name)) { _, names in
+        .onChangeCompat(of: columns.map(\.name)) { _, names in
             guard let scrolled = scrolledColumn else { return }
             if !names.contains(scrolled) {
                 scrolledColumn = nil
@@ -1325,7 +1325,7 @@ struct KanbanView: View {
                 .padding(.vertical, 1)
             }
             .frame(minHeight: 34)
-            .onChange(of: current) { _, status in
+            .onChangeCompat(of: current) { _, status in
                 guard let status else { return }
                 withAnimation(ConduitMotion.ease(reduceMotion: reduceMotion)) {
                     proxy.scrollTo(status, anchor: .center)

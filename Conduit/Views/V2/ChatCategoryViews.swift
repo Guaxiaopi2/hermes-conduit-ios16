@@ -85,7 +85,7 @@ struct ChatCategoryPrompts: ViewModifier {
                 .foldAwareDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
             }
-            .onChange(of: appState.chatCategoryPrompt) { _, prompt in
+            .onChangeCompat(of: appState.chatCategoryPrompt) { _, prompt in
                 if case .rename(let old) = prompt { name = old } else { name = "" }
             }
     }

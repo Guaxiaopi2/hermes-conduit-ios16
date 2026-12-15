@@ -96,7 +96,7 @@ struct GatewayDiagnosticsSheet: View {
         .gatewayRestartConfirmation(isPresented: $confirmingRestart)
         // `/restart` asks as the sheet opens (issue 4292).
         .onAppear { takeRestartAsk() }
-        .onChange(of: appState.gatewaySheetAsksRestart) { _, _ in takeRestartAsk() }
+        .onChangeCompat(of: appState.gatewaySheetAsksRestart) { _, _ in takeRestartAsk() }
         // Opening only reloads: the chat's sheet is already up, and the
         // sign-in screen has no gateway to ask.
         .task {
@@ -106,7 +106,7 @@ struct GatewayDiagnosticsSheet: View {
         // A reconnect (Retry, or a gateway restart coming back) or a drop
         // while the page is open reads the gateway again, so the summary
         // and the sections under it agree.
-        .onChange(of: appState.isConnected) { _, _ in
+        .onChangeCompat(of: appState.isConnected) { _, _ in
             guard placement != .signIn else { return }
             Task { await appState.refreshGatewayDiagnostics() }
         }
@@ -114,7 +114,7 @@ struct GatewayDiagnosticsSheet: View {
         // Settings > Connection, reads what the gateway did: the socket goes
         // through the dashboard and usually stays up, so the line above
         // rarely fires for one.
-        .onChange(of: appState.activeGatewayRestart.isInProgress) { _, inProgress in
+        .onChangeCompat(of: appState.activeGatewayRestart.isInProgress) { _, inProgress in
             guard placement != .signIn, !inProgress else { return }
             Task { await appState.refreshGatewayDiagnostics() }
         }
@@ -666,10 +666,10 @@ private struct DelegateAgentTailSheet: View {
                         .padding(16)
                     }
                     .simultaneousGesture(DragGesture().onChanged { _ in following = false })
-                    .onChange(of: tail) { _, _ in
+                    .onChangeCompat(of: tail) { _, _ in
                         if following { proxy.scrollTo("end", anchor: .bottom) }
                     }
-                    .onChange(of: lines) { _, _ in
+                    .onChangeCompat(of: lines) { _, _ in
                         if following { proxy.scrollTo("end", anchor: .bottom) }
                     }
                     .toolbar {

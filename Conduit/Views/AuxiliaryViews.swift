@@ -485,7 +485,7 @@ struct SettingsView: View {
         }
         // Back to Settings home: the next page opened lands nowhere unless a
         // search result opens it.
-        .onChange(of: path) { _, path in
+        .onChangeCompat(of: path) { _, path in
             if path.isEmpty { landing = nil }
         }
         .preferredColorScheme(appState.themePreference.colorScheme)
@@ -501,7 +501,7 @@ struct SettingsView: View {
         // V2's tab keeps this view (and its profile bar) across snapshots:
         // a new one, from a profile switch or a settings link, starts the
         // stack over, at the link's page if it has one.
-        .onChange(of: snapshot.id) { _, _ in
+        .onChangeCompat(of: snapshot.id) { _, _ in
             var transaction = Transaction()
             transaction.disablesAnimations = true
             withTransaction(transaction) { path = snapshot.opensAt.map { [SettingsDestination($0)] } ?? [] }
@@ -1749,8 +1749,8 @@ private struct ProfileSettingsDetail: View {
         // A rename elsewhere (Edit Bot, the Profiles sheet) shows here
         // unless the field is being edited.
         .onAppear(perform: followCurrentName)
-        .onChange(of: currentDisplayName) { _, _ in followCurrentName() }
-        .onChange(of: name) { _, _ in if name != seeded { didSave = false } }
+        .onChangeCompat(of: currentDisplayName) { _, _ in followCurrentName() }
+        .onChangeCompat(of: name) { _, _ in if name != seeded { didSave = false } }
     }
 
     private func followCurrentName() {
@@ -2255,7 +2255,7 @@ private struct DeviceHapticsSettings: View {
             Toggle("Haptic feedback", isOn: $enabled)
                 .labelsHidden()
                 .tint(.conduitAccent)
-                .onChange(of: enabled) { _, enabled in
+                .onChangeCompat(of: enabled) { _, enabled in
                     Haptics.enabled = enabled
                 }
         }
@@ -2672,7 +2672,7 @@ private struct ProfileModelSettingsDetail: View {
             // meanwhile (issue 1807).
             await ModelCatalogSettle.readAgain { await settleCatalog() }
         }
-        .onChange(of: refresh) { _, _ in Task { await reload() } }
+        .onChangeCompat(of: refresh) { _, _ in Task { await reload() } }
     }
 
     private func reload() async {
@@ -3133,7 +3133,7 @@ private struct FallbackModelsSettings: View {
             // meanwhile (issue 1807).
             await ModelCatalogSettle.readAgain { await settleCatalog() }
         }
-        .onChange(of: refresh) { _, _ in
+        .onChangeCompat(of: refresh) { _, _ in
             Task {
                 catalogRead += 1
                 let asked = catalogRead
@@ -4346,7 +4346,7 @@ private struct AccentColorPicker: View {
         }
         // A custom colour that arrives from another device is the one the
         // custom swatch reopens on too.
-        .onChange(of: selection) { _, newSelection in
+        .onChangeCompat(of: selection) { _, newSelection in
             if case .custom(let custom) = newSelection { lastCustomHex = custom.hex }
         }
     }
@@ -4914,7 +4914,7 @@ private struct NotificationsSettingsDetail: View {
                     .accessibilityLabel(AppLocalization.string("Push relay URL", table: .settings))
                     .disabled(notifications.isWorking)
                     .onSubmit { saveRelay(relayDraft) }
-                    .onChange(of: relayDraft) { _, _ in relayDraftInvalid = false }
+                    .onChangeCompat(of: relayDraft) { _, _ in relayDraftInvalid = false }
                 if relayDraftInvalid {
                     Label(AppLocalization.string("Enter a full HTTPS relay URL, like https://push.example.com.", table: .settings), systemImage: "exclamationmark.triangle.fill")
                         .scaledFont(.footnote)

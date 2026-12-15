@@ -79,7 +79,7 @@ struct RichReviewCard: View {
                 loadedCard = card.normalizedJSON
                 await load(review)
             }
-            .onChange(of: context?.chat) { old, new in
+            .onChangeCompat(of: context?.chat) { old, new in
                 if let old, let new, context?.sameChat(old, new) == true { return }
                 startOver()
             }
@@ -124,7 +124,7 @@ struct RichReviewCard: View {
                     TextField("Add a note (optional)", text: $note, axis: .vertical)
                         .lineLimit(1...4)
                         .textFieldStyle(.roundedBorder)
-                        .onChange(of: note) { _, new in note = RichReviewMark.capped(new) }
+                        .onChangeCompat(of: note) { _, new in note = RichReviewMark.capped(new) }
                     sendPickButton(review, decision)
                 }
             }
@@ -662,7 +662,7 @@ struct RichReviewSheet: View {
                             TextField("Note on this round (optional)", text: $note, axis: .vertical)
                                 .lineLimit(1...5)
                                 .textFieldStyle(.roundedBorder)
-                                .onChange(of: note) { _, new in note = RichReviewMark.capped(new) }
+                                .onChangeCompat(of: note) { _, new in note = RichReviewMark.capped(new) }
                         } else if let sentNote = loaded?.note {
                             Text(verbatim: sentNote)
                                 .scaledFont(.footnote)

@@ -55,7 +55,7 @@ struct ChatPcControlDock: View {
             controlling = nil
             stopFailedOn = nil
         }
-        .onChange(of: PcControlling.ChatTurn(chat: openChatID, busy: isBusy)) { old, new in
+        .onChangeCompat(of: PcControlling.ChatTurn(chat: openChatID, busy: isBusy)) { old, new in
             // Only a turn starting writes, so a chat opened idle adds no entry.
             let started = PcControlling.turnStarts(from: old, to: new)
             if let chat = new.chat, started > 0 { turns[chat, default: 0] += started }

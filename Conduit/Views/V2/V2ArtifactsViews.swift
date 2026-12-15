@@ -187,7 +187,7 @@ struct ChatArtifactsSheet: View {
         }
         .foldAwareDetents([.medium, .large])
         .presentationDragIndicator(.visible)
-        .onChange(of: tab) { _, now in onTabChange(now) }
+        .onChangeCompat(of: tab) { _, now in onTabChange(now) }
     }
 }
 
@@ -386,7 +386,7 @@ private struct ArtifactsList: View {
         .onAppear { showKept(currentKey) }
         // A kind this host doesn't serve (another dashboard's older plugin)
         // goes back to All, so no hidden chip stays picked.
-        .onChange(of: offeredFilters) { _, offered in
+        .onChangeCompat(of: offeredFilters) { _, offered in
             if !offered.contains(filter) { filter = .all }
         }
         .task(id: Reading(key: currentKey, served: hostServes)) {
@@ -404,7 +404,7 @@ private struct ArtifactsList: View {
         // Every list over these stores opens on what this one shows now,
         // once every store is in: a read left before a later store answered
         // would leave that store's rows out of the other list's first paint.
-        .onChange(of: feed) { _, now in
+        .onChangeCompat(of: feed) { _, now in
             guard let now, let key = loadedKey, failure == nil, now.sources == key.sources else { return }
             ArtifactsShownFeeds.keep(now, for: key)
         }
@@ -1821,7 +1821,7 @@ private struct ArtifactAudioRow: View {
         // A profile switch on the same dashboard re-reads this row under a new
         // clip ID: the clip started under the old one is another profile's
         // row and would otherwise play on with no control here.
-        .onChange(of: clipID) { oldID, _ in player.stop(id: oldID) }
+        .onChangeCompat(of: clipID) { oldID, _ in player.stop(id: oldID) }
         .onDisappear { player.stop(id: clipID) }
     }
 

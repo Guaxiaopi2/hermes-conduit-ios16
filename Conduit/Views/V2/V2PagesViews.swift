@@ -115,7 +115,7 @@ struct PagesListContent: View {
                 guard !reading.sources.isEmpty else { return }
                 await model.reload(reading.sources, client: appState.pagesClient(for:))
             }
-            .onChange(of: appState.activeDashboardID) { _, _ in
+            .onChangeCompat(of: appState.activeDashboardID) { _, _ in
                 // A confirmation still up is for the last dashboard's page.
                 deleting = nil
                 model.reset()
@@ -550,7 +550,7 @@ struct BotPagesRow: View {
         .task(id: Reading(source: source, connected: isConnected)) {
             await model.reload([source], client: appState.pagesClient(for:))
         }
-        .onChange(of: model.rows.isEmpty) { _, empty in
+        .onChangeCompat(of: model.rows.isEmpty) { _, empty in
             if !empty { shown = true }
         }
     }

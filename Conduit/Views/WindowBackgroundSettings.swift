@@ -66,12 +66,12 @@ struct WindowBackgroundSettingsSection: View {
             editing = windowMode
             store.dropMissingPictures()
         }
-        .onChange(of: appState.activeProfile) { _, _ in problem = nil }
+        .onChangeCompat(of: appState.activeProfile) { _, _ in problem = nil }
         // On the card, not on the Choose button: the button is rebuilt when
         // the picture lands, and a picker attached there was dismissed into
         // a card that no longer took a tap.
         .photosPicker(isPresented: $choosingPicture, selection: $pickedPicture, matching: .images)
-        .onChange(of: pickedPicture) { _, item in
+        .onChangeCompat(of: pickedPicture) { _, item in
             guard let item else { return }
             // Leave the selection set until Choose is tapped again. Clearing
             // it here, while the picker is still dismissing, rebuilt the card

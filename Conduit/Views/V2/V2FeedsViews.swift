@@ -443,11 +443,11 @@ struct V2FeedFolderPage: View {
         .navigationBarTitleDisplayMode(.inline)
         // Initial too: a reload between the tap and the first showing
         // moves the seed on to the folder as the list has it now.
-        .onChange(of: folder?.name, initial: true) { _, new in if let new { name = new } }
-        .onChange(of: folder?.rows, initial: true) { _, rows in if let rows { shown = rows } }
+        .onChangeCompat(of: folder?.name, initial: true) { _, new in if let new { name = new } }
+        .onChangeCompat(of: folder?.rows, initial: true) { _, rows in if let rows { shown = rows } }
         // Initial too: a feed or folder gone in the tick before the page
         // first showed closes it, rather than leaving it over the new list.
-        .onChange(of: isListed, initial: true) { _, listed in
+        .onChangeCompat(of: isListed, initial: true) { _, listed in
             if !listed { dismiss() }
         }
         .sheet(item: $settings) { row in
@@ -554,7 +554,7 @@ struct V2FeedReportsPage: View {
             .task(id: Reading(key: readingKey, latest: latest)) {
                 await load()
             }
-            .onChange(of: isListed, initial: true) { _, listed in
+            .onChangeCompat(of: isListed, initial: true) { _, listed in
                 if !listed { dismiss() }
             }
             .onReceive(NotificationCenter.default.publisher(for: .conduitFeedReportRead)) { note in
@@ -1338,7 +1338,7 @@ struct V2FeedSettingsForm: View {
         // for a feed tapped on the list that went before the form first
         // showed; New Feed's settings wait for the list to read the feed,
         // but not past a dashboard switch.
-        .onChange(of: FeedSettingsListing.Seen(listed: isListed, dashboard: model.dashboard, leaves: model.leaves), initial: true) { _, seen in
+        .onChangeCompat(of: FeedSettingsListing.Seen(listed: isListed, dashboard: model.dashboard, leaves: model.leaves), initial: true) { _, seen in
             if listing.closes(seen) { close() }
         }
         .toolbar {

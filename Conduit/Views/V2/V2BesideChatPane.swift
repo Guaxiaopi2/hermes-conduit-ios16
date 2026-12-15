@@ -134,8 +134,8 @@ private struct KeptChatPredictiveRow: View {
         PredictiveRow(store: chat.state.predictive, appState: appState, keptChat: chat)
             .onAppear { appState.updateKeptChatPredictive(chat) }
             .onDisappear { appState.keptChatPredictiveLeft(chat) }
-            .onChange(of: chat.state.messages.last?.id) { _, _ in appState.updateKeptChatPredictive(chat) }
-            .onChange(of: scenePhase) { _, _ in appState.updateKeptChatPredictive(chat) }
+            .onChangeCompat(of: chat.state.messages.last?.id) { _, _ in appState.updateKeptChatPredictive(chat) }
+            .onChangeCompat(of: scenePhase) { _, _ in appState.updateKeptChatPredictive(chat) }
             .onReceive(chat.state.turnStateValues) { _ in appState.updateKeptChatPredictive(chat) }
     }
 }
@@ -305,15 +305,15 @@ struct V2ChatWindow: View {
             }
         }
         .onAppear { reopenOrClose() }
-        .onChange(of: appState.windowChatIDs) { _, _ in closeWithoutAChat() }
-        .onChange(of: appState.windowChatOwners) { _, _ in closeWithoutAChat() }
+        .onChangeCompat(of: appState.windowChatIDs) { _, _ in closeWithoutAChat() }
+        .onChangeCompat(of: appState.windowChatOwners) { _, _ in closeWithoutAChat() }
         // On screen, it keeps the app's connection live while the main
         // window is behind it.
-        .onChange(of: scenePhase, initial: true) { _, phase in
+        .onChangeCompat(of: scenePhase, initial: true) { _, phase in
             if let key, chat != nil { appState.noteScenePhase(phase, scene: "chat-window:\(key)") }
         }
         // Kept to reopen once it shows its chat (AppState+ChatWindowRestore.swift).
-        .onChange(of: chat != nil, initial: true) { _, shows in
+        .onChangeCompat(of: chat != nil, initial: true) { _, shows in
             guard let key, shows else { return }
             appState.noteChatWindowShown(key)
             // A window that reopened its chat counts from now, as its phase

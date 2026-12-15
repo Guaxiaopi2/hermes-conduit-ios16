@@ -102,7 +102,7 @@ private struct QueuedTip<T: Tip>: ViewModifier {
                 shouldDisplay = should
             }
         }
-        .onChange(of: placeReady) { _, ready in tell(ready) }
+        .onChangeCompat(of: placeReady) { _, ready in tell(ready) }
         .onDisappear { tell(false) }
     }
 

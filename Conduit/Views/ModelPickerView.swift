@@ -441,7 +441,7 @@ struct ModelPickerView: View {
                     .scrollIndicators(.hidden)
                     .scrollDismissesKeyboard(.interactively)
                     .modifier(V2SoftTopScrollEdge(isOn: true))
-                    .onChange(of: highlightedMatch) { _, index in
+                    .onChangeCompat(of: highlightedMatch) { _, index in
                         let matches = searchMatches
                         guard searching, matches.indices.contains(index) else { return }
                         withAnimation(ConduitMotion.response) {
@@ -533,10 +533,10 @@ struct ModelPickerView: View {
             guard !Task.isCancelled, !searchWasFocused, !editingVisibility else { return }
             searchFocused = true
         }
-        .onChange(of: searchQuery) { _, _ in highlightedMatch = 0 }
+        .onChangeCompat(of: searchQuery) { _, _ in highlightedMatch = 0 }
         // Edit can hide the highlighted match.
-        .onChange(of: editingVisibility) { _, _ in highlightedMatch = 0 }
-        .onChange(of: searchFocused) { _, focused in
+        .onChangeCompat(of: editingVisibility) { _, _ in highlightedMatch = 0 }
+        .onChangeCompat(of: searchFocused) { _, focused in
             if focused { searchWasFocused = true }
         }
         // Esc closes the sheet, as the picker's taps already applied.
@@ -547,15 +547,15 @@ struct ModelPickerView: View {
                 .frame(width: 0, height: 0)
                 .accessibilityHidden(true)
         }
-        .onChange(of: appState.chatRuntimeState.reasoningEffort) { _, effort in
+        .onChangeCompat(of: appState.chatRuntimeState.reasoningEffort) { _, effort in
             // Follow a level changed elsewhere (another device, a chat
             // switch), but not mid-tap, so the tapped pill doesn't flicker.
             guard !isApplyingReasoning else { return }
             reasoningEffort = effort.isEmpty ? "none" : effort
         }
-        .onChange(of: modelError) { _, message in announce(message) }
-        .onChange(of: runSettingsError) { _, message in announce(message) }
-        .onChange(of: modelNote) { _, message in announce(message) }
+        .onChangeCompat(of: modelError) { _, message in announce(message) }
+        .onChangeCompat(of: runSettingsError) { _, message in announce(message) }
+        .onChangeCompat(of: modelNote) { _, message in announce(message) }
         .alert(
             "Switch model?",
             isPresented: Binding(
@@ -945,7 +945,7 @@ struct ModelPickerView: View {
         // Opens the provider holding the pick, once: also when the list
         // arrives after the page did.
         .onAppear(perform: openHeldProvider)
-        .onChange(of: visibleProviders.map(\.name)) { _, _ in
+        .onChangeCompat(of: visibleProviders.map(\.name)) { _, _ in
             if !heldProviderOpened { openHeldProvider() }
         }
     }

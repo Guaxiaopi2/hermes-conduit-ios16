@@ -672,7 +672,7 @@ struct V2HeldPage<Page: View>: View {
             // The root follows the shell's path, as the Chats list: born
             // under a restored chat it starts held, and that chat's pop
             // waits out the slide.
-            .onChange(of: Self.visibility(in: shell), initial: true) { was, now in
+            .onChangeCompat(of: Self.visibility(in: shell), initial: true) { was, now in
                 guard root else { return }
                 updates.follow(now, from: was)
             }
@@ -693,13 +693,13 @@ struct V2HeldPage<Page: View>: View {
                 wasCovered = true
                 updates.isShown = false
             }
-            .onChange(of: shell.isTabActive) { _, _ in
+            .onChangeCompat(of: shell.isTabActive) { _, _ in
                 guard !root else { return }
                 // A tab switch slides nothing: it draws at once.
                 updates.revealDelay = 0
                 updates.isShown = Self.isShown(mounted: mounted, in: shell)
             }
-            .onChange(of: shell.hasChatBeside, initial: true) { _, beside in
+            .onChangeCompat(of: shell.hasChatBeside, initial: true) { _, beside in
                 updates.coalesces = beside
             }
     }
@@ -1077,10 +1077,10 @@ struct V2Shell: View {
             tabs(split: split, canSplit: canSplit, list: list)
                 // The bars and the screens' clearance under them read it
                 // from here together, so they change in the same pass.
-                .onChange(of: strip, initial: true) { _, strip in
+                .onChangeCompat(of: strip, initial: true) { _, strip in
                     if statusStrip != strip { statusStrip = strip }
                 }
-                .onChange(of: proxy.size.width, initial: true) { _, live in
+                .onChangeCompat(of: proxy.size.width, initial: true) { _, live in
                     layoutWidth = InterfaceOrientationGate.layoutWidth(live: live, kept: layoutWidth)
                 }
                 // Held: the window's width once the hold ends.
@@ -1113,7 +1113,7 @@ struct V2Shell: View {
         sizedTabs
             .background { HermesInboxReader() }
             .callEndingSwitchConfirmation($pendingCallEndingSwitch)
-            .onChange(of: conversationVisible, initial: true) { _, visible in
+            .onChangeCompat(of: conversationVisible, initial: true) { _, visible in
                 // A main window opened by a chat window's Open in Main
                 // Window shows that chat, not the list.
                 if !visible, appState.mainWindowOpensChat {
@@ -1127,7 +1127,7 @@ struct V2Shell: View {
                     appState.showSidebar = !visible
                 }
             }
-            .onChange(of: conversationToReopen, initial: true) { _, kept in
+            .onChangeCompat(of: conversationToReopen, initial: true) { _, kept in
                 // A room still waiting to open keeps its record until it
                 // opens or is given up, so a launch cut short tries again.
                 guard kept != nil || roomToReopen == nil else { return }
@@ -1139,19 +1139,19 @@ struct V2Shell: View {
             // Again once Hermes lists its rooms, whichever screen asked.
             .task(id: [appState.isConnected, appState.groupRoomsListed]) { await reopenRoomIfWaiting() }
             // A page tapped while a room waits takes the reader elsewhere too.
-            .onChange(of: chatsPath) { old, new in
+            .onChangeCompat(of: chatsPath) { old, new in
                 giveUpRoomIfLeft()
                 if old.contains(.conversation) { standDownIfChatLeft() }
             }
             // Back from a chat's screen while a Bot Chat is on its way (the
             // edge swipe, Close beside the list): that open stands down
             // rather than land behind the list.
-            .onChange(of: botsPath) { old, new in
+            .onChangeCompat(of: botsPath) { old, new in
                 giveUpRoomIfLeft()
                 if old.contains(.conversation) { standDownIfChatLeft() }
             }
             // The same for a chat opened from Pulse, Artifacts, or Inbox as a tab.
-            .onChange(of: [pulsePath, artifactsPath, inboxPath]) { old, new in
+            .onChangeCompat(of: [pulsePath, artifactsPath, inboxPath]) { old, new in
                 giveUpRoomIfLeft()
                 if old.contains(where: { $0.contains(.conversation) }) { standDownIfChatLeft() }
                 // Back from a chat that kept Pulse's or Inbox's tab standing after the
@@ -1160,12 +1160,12 @@ struct V2Shell: View {
                 if !appState.showsPulseScreen { leavePulseTabIfEmpty() }
                 if appState.inboxScreenAvailability == .unsupported { leaveInboxTabIfEmpty() }
             }
-            .onChange(of: appState.isModalSheetPresented) { _, presented in
+            .onChangeCompat(of: appState.isModalSheetPresented) { _, presented in
                 // A sheet's dismissal shows the chat again: what came in under
                 // it is read now (#1579).
                 if !presented { appState.clearShownChatNotifications() }
             }
-            .onChange(of: appState.showSidebar) { _, covered in
+            .onChangeCompat(of: appState.showSidebar) { _, covered in
                 if !covered, !conversationVisible {
                     // A call's screen covers the chat on its own; the list
                     // stays where it was behind it.
@@ -1186,7 +1186,7 @@ struct V2Shell: View {
             // A row tap in that wait reopens the same room id, which the
             // room id change below can't see: the epoch moved, so the room
             // stays and its screen is pushed again.
-            .onChange(of: conversationPushed) { _, pushed in
+            .onChangeCompat(of: conversationPushed) { _, pushed in
                 guard !pushed, appState.activeRoomSurface != nil else { return }
                 let epoch = appState.groupRoomEpoch
                 Task { @MainActor in
@@ -1201,7 +1201,7 @@ struct V2Shell: View {
             }
             // Leaving a group room another way (disband, server change)
             // ends that screen.
-            .onChange(of: appState.activeRoomSurface?.room.roomID) { old, new in
+            .onChangeCompat(of: appState.activeRoomSurface?.room.roomID) { old, new in
                 // Leaving: whichever tab holds the room's screen, even one
                 // that isn't showing, drops it so it doesn't come back. A
                 // chat opening in the room's place (Group Info's Ask and Wrap
@@ -1231,7 +1231,7 @@ struct V2Shell: View {
                     }
                 }
             }
-            .onChange(of: selectedTab) { _, tab in
+            .onChangeCompat(of: selectedTab) { _, tab in
                 // A marker for the device trace: the tap's frame, or the
                 // screen that asked for the tab, so an Animation Hitches
                 // track can be lined up with what the person saw.
@@ -1246,7 +1246,7 @@ struct V2Shell: View {
                     Haptics.selection()
                 }
             }
-            .onChange(of: appState.activeProfile) { _, _ in
+            .onChangeCompat(of: appState.activeProfile) { _, _ in
                 // The new profile's chats show as soon as it's active (its
                 // saved list, until the live one lands), not once the whole
                 // switch is over. A tap kept for after this switch keeps the
@@ -1255,7 +1255,7 @@ struct V2Shell: View {
                 guard queuedProfilePick.profile == nil, !isFadingOutForPick else { return }
                 fadeContentBackIn()
             }
-            .onChange(of: appState.isProfileSwitching) { _, switching in
+            .onChangeCompat(of: appState.isProfileSwitching) { _, switching in
                 // A strip switch drains its own kept tap when it ends; this
                 // is for a switch started elsewhere (the picker sheet,
                 // CarPlay).
@@ -1272,7 +1272,7 @@ struct V2Shell: View {
                 // Its haptic came with the tap.
                 pickProfile(next, haptic: false, leavesAll: leavesAll)
             }
-            .onChange(of: appState.showsPulseScreen, initial: true) { was, shows in
+            .onChangeCompat(of: appState.showsPulseScreen, initial: true) { was, shows in
                 // The bar and the ⌘ keys leave Pulse's tab out where this
                 // dashboard has none.
                 tabLayout.setAvailable(.pulse, shows)
@@ -1285,7 +1285,7 @@ struct V2Shell: View {
                 // unless a chat opened from it is showing.
                 leavePulseTabIfEmpty()
             }
-            .onChange(of: appState.notifierPlugin.mayServe(PagesClient.capability), initial: true) { _, serves in
+            .onChangeCompat(of: appState.notifierPlugin.mayServe(PagesClient.capability), initial: true) { _, serves in
                 // Live Pages' tab leaves the bar and the ⌘ keys where the
                 // plugin keeps none; until it has answered, it stays.
                 tabLayout.setAvailable(.pages, serves)
@@ -1294,7 +1294,7 @@ struct V2Shell: View {
                 visitedTabs.insert(next)
                 selectTab(next)
             }
-            .onChange(of: appState.inboxScreenAvailability, initial: true) { _, availability in
+            .onChangeCompat(of: appState.inboxScreenAvailability, initial: true) { _, availability in
                 let shows = availability != .unsupported
                 tabLayout.setAvailable(.inbox, shows)
                 guard !shows else { return }
@@ -1305,7 +1305,7 @@ struct V2Shell: View {
                 movePendingInboxLaunchOffUnsupportedTab()
                 leaveInboxTabIfEmpty()
             }
-            .onChange(of: appState.pulseOpenRequest, initial: true) { _, request in
+            .onChangeCompat(of: appState.pulseOpenRequest, initial: true) { _, request in
                 // The page reads the card to show and clears the request. A
                 // push tapped at launch can ask before the shell is up.
                 guard request != nil else { return }
@@ -1329,7 +1329,7 @@ struct V2Shell: View {
                 visitedTabs.insert(.chats)
                 selectTab(.chats)
             }
-            .onChange(of: appState.settingsLinkRequest) { _, page in
+            .onChangeCompat(of: appState.settingsLinkRequest) { _, page in
                 guard let page else { return }
                 appState.settingsLinkRequest = nil
                 guard !appState.isModalSheetPresented else { return }
@@ -1343,7 +1343,7 @@ struct V2Shell: View {
                 visitedTabs.insert(tab)
                 selectTab(tab)
             }
-            .onChange(of: appState.kanbanTaskOpenRequest) { _, request in
+            .onChangeCompat(of: appState.kanbanTaskOpenRequest) { _, request in
                 // Tasks › Board opens the task and clears the request.
                 guard request != nil else { return }
                 guard !appState.isModalSheetPresented else {
@@ -1604,11 +1604,11 @@ struct V2Shell: View {
             }
             // The tapped portrait's chat lands after the push (#1700); a
             // room has landed by its push.
-            .onChange(of: appState.botZoomOpenKey) { _, open in
+            .onChangeCompat(of: appState.botZoomOpenKey) { _, open in
                 appState.botZoom.opened(open)
             }
             // The tapped portrait's chat has left: the next open pushes.
-            .onChange(of: botsPath) { old, path in
+            .onChangeCompat(of: botsPath) { old, path in
                 if path == [.conversation], !old.contains(.conversation) {
                     appState.botZoom.pushed(open: appState.botZoomOpenKey)
                 } else if !path.contains(.conversation) {

@@ -176,7 +176,7 @@ struct MarkdownDocumentSheet: View {
             removeShareDirectory()
             if let shareText { await stageForSharing(shareText) }
         }
-        .onChange(of: scenePhase) { _, phase in
+        .onChangeCompat(of: scenePhase) { _, phase in
             if phase != .active { revealsConfiguration = false }
         }
         .alert(AppLocalization.string("Replace this file?", table: .chat), isPresented: $confirmsSave) {

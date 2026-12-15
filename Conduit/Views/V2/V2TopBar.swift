@@ -390,7 +390,7 @@ struct V2ProfileStrip: View {
                 // a switch to another dashboard on the same profile name
                 // scrolls to that dashboard's, never the one just left
                 // (Eric, 2026-11-16: the strip bounced off the pick).
-                .onChange(of: selectedChipID(order)) { _, id in
+                .onChangeCompat(of: selectedChipID(order)) { _, id in
                     withAnimation(ConduitMotion.ease(reduceMotion: reduceMotion)) {
                         proxy.scrollTo(id, anchor: .center)
                     }

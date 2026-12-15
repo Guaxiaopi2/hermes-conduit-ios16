@@ -338,7 +338,7 @@ struct WatchTranscriptPage: View {
                 }
                 .padding(.horizontal, 2)
             }
-            .onChange(of: call.transcript.count) { _, count in
+            .onChangeCompat(of: call.transcript.count) { _, count in
                 guard count > 0 else { return }
                 withAnimation(reduceMotion ? nil : .default) { proxy.scrollTo(count - 1, anchor: .bottom) }
             }

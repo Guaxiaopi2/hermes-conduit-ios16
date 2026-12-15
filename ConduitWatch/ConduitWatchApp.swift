@@ -38,7 +38,7 @@ struct ConduitWatchApp: App {
                     if WatchCallURL.isTalk(url) { call.requestCall(source: "complication") }
                 }
         }
-        .onChange(of: scenePhase, initial: true) { _, phase in
+        .onChangeCompat(of: scenePhase, initial: true) { _, phase in
             call.scenePhaseChanged(phase)
             // A suspended app sends nothing: the call log's waiting lines
             // go first.

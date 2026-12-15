@@ -267,7 +267,7 @@ struct RoomCopyBottomBar: View {
             }
         }
         // One answered elsewhere drops its card, and its answer with it.
-        .onChange(of: appState.activeRoomCopyApprovals.map(\.id)) { _, ids in
+        .onChangeCompat(of: appState.activeRoomCopyApprovals.map(\.id)) { _, ids in
             answers = answers.filter { ids.contains($0.key) }
         }
     }

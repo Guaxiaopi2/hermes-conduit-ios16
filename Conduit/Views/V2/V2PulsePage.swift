@@ -378,7 +378,7 @@ struct V2PulsePage: View {
         }
         // Another tab selected over a page kept mounted: the visit ends as if
         // it had gone, so the next one marks its own new cards.
-        .onChange(of: shell.isTabActive) { _, active in
+        .onChangeCompat(of: shell.isTabActive) { _, active in
             isTabShown = active
             if !active {
                 leaveVisit()
@@ -388,10 +388,10 @@ struct V2PulsePage: View {
         // Backgrounded: a read already under way (a retry or reload outside
         // the page's task) belongs to the visit before, so it marks nothing
         // seen. The page's cards and highlights stay for the return.
-        .onChange(of: scenePhase) { _, phase in
+        .onChangeCompat(of: scenePhase) { _, phase in
             if phase != .active { visit = UUID() }
         }
-        .onChange(of: appState.pulseDashboardID) { _, _ in
+        .onChangeCompat(of: appState.pulseDashboardID) { _, _ in
             // A report still being read for the last dashboard never opens,
             // even after coming back to it.
             reportRequest += 1
@@ -420,11 +420,11 @@ struct V2PulsePage: View {
             untoldCards = []
             tappedHere = [:]
         }
-        .onChange(of: appState.pulseOpenRequest) { _, request in
+        .onChangeCompat(of: appState.pulseOpenRequest) { _, request in
             // Only the page on screen: one covered by a chat leaves it to the one pushed over it.
             if let request, isVisible { focus(request) }
         }
-        .onChange(of: page) { _, page in
+        .onChangeCompat(of: page) { _, page in
             // Done, Not now and Undo here change the cards before the next
             // read: the Pulse widget reads again too (issue 2190).
             // The widget shows the one on screen's Pulse.
@@ -501,7 +501,7 @@ struct V2PulsePage: View {
                 .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
         }
-        .onChange(of: appState.pulseDashboardID) { _, shown in
+        .onChangeCompat(of: appState.pulseDashboardID) { _, shown in
             // Its board is the Pulse's it came from: another one shown closes it.
             if let open = farTask, open.dashboardID != shown { farTask = nil }
         }
@@ -702,10 +702,10 @@ struct V2PulsePage: View {
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { pageWidth = $0 }
             // A filter whose last card went is cleared, so a card under it
             // coming back later doesn't pick it again and hide the rest.
-            .onChange(of: picked == nil && pulseFilter != nil) { _, gone in
+            .onChangeCompat(of: picked == nil && pulseFilter != nil) { _, gone in
                 if gone { pulseFilter = nil }
             }
-            .onChange(of: focusedCard) { _, card in
+            .onChangeCompat(of: focusedCard) { _, card in
                 guard let card else { return }
                 // A card a mark points at shows whatever the filter.
                 pulseFilter = nil

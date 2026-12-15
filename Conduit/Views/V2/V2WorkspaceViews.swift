@@ -1385,7 +1385,7 @@ struct WorkspaceFileSheet: View {
         }
         .presentationDragIndicator(.visible)
         .interactiveDismissDisabled(hasChanges)
-        .onChange(of: Set(drafts.filter { $0.value.changed }.keys), initial: true) { _, changed in
+        .onChangeCompat(of: Set(drafts.filter { $0.value.changed }.keys), initial: true) { _, changed in
             explorer.keepsOpen = changed
         }
         .onDisappear { explorer.keepsOpen = [] }
@@ -1393,7 +1393,7 @@ struct WorkspaceFileSheet: View {
         .onChange(of: explorer.viewedGone) { dismiss() }
         // Back in the app: the file may have changed meanwhile (a scheduled
         // job, another app), so the open folders and the file are read again.
-        .onChange(of: scenePhase) { old, phase in
+        .onChangeCompat(of: scenePhase) { old, phase in
             if phase != .active { revealedConfig = nil }
             guard phase == .active, old != .active else { return }
             Task { await explorer.refresh() }
@@ -1501,7 +1501,7 @@ struct WorkspaceFileSheet: View {
                 .padding(.vertical, 6)
             }
             .background(.bar)
-            .onChange(of: shown.path, initial: true) { _, path in
+            .onChangeCompat(of: shown.path, initial: true) { _, path in
                 proxy.scrollTo(path)
             }
         }

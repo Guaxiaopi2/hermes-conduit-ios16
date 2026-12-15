@@ -125,7 +125,7 @@ struct CronJobEditorSheet: View {
         }
         .interactiveDismissDisabled(isSaving || (seeded && (draft != original || botChoiceChanged)))
         .task { await seed() }
-        .onChange(of: appState.inboxAvailability) { _, availability in
+        .onChangeCompat(of: appState.inboxAvailability) { _, availability in
             targets = CronDeliveryTarget.whenInboxAnswers(targets, availability)
         }
         .onAppear { if providers.isEmpty { providers = appState.keptModelProviders() } }
@@ -574,7 +574,7 @@ private struct CronIntervalField: View {
         }
         .keyboardDoneButton(isActive: focused) { focused = false }
         .onAppear { text = String(value) }
-        .onChange(of: text) { _, typed in
+        .onChangeCompat(of: text) { _, typed in
             // The number shown for value (as seeded, even past the range)
             // is not an edit.
             guard typed != String(value) else { return }
@@ -587,14 +587,14 @@ private struct CronIntervalField: View {
                 value = typedValue
             }
         }
-        .onChange(of: value) { _, newValue in
+        .onChangeCompat(of: value) { _, newValue in
             // A step, or the job loading in; while typing, a 0 that became
             // 1 stays as typed until the field is left.
             if !focused || CronScheduleDraft.typedInterval(text) != newValue {
                 text = String(newValue)
             }
         }
-        .onChange(of: focused) { _, isFocused in
+        .onChangeCompat(of: focused) { _, isFocused in
             if !isFocused { text = String(value) }
         }
     }
@@ -809,7 +809,7 @@ struct CronBlueprintGallerySheet: View {
             }
         }
         .task { await load() }
-        .onChange(of: appState.inboxAvailability) { _, availability in
+        .onChangeCompat(of: appState.inboxAvailability) { _, availability in
             delivery.targets = CronDeliveryTarget.whenInboxAnswers(delivery.targets, availability)
         }
     }

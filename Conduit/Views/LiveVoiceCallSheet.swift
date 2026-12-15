@@ -742,7 +742,7 @@ private struct LiveVoiceAskFirstButton: View {
         .accessibilityLabel(Text("Ask before sending to Hermes"))
         .accessibilityValue(isOn ? Text("On") : Text("Off"))
         .accessibilityAddTraits(isOn ? .isSelected : [])
-        .onChange(of: isOn) { _, on in
+        .onChangeCompat(of: isOn) { _, on in
             // Switched it: they've seen what it means.
             hintShown = true
             showCaption(for: on)

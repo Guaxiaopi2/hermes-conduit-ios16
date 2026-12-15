@@ -112,7 +112,7 @@ extension View {
         background {
             GeometryReader { proxy in
                 Color.clear
-                    .onChange(of: WindowFold.reading(proxy), initial: true) { _, reading in
+                    .onChangeCompat(of: WindowFold.reading(proxy), initial: true) { _, reading in
                         if fold.wrappedValue != reading { fold.wrappedValue = reading }
                     }
             }
@@ -171,7 +171,7 @@ extension View {
         background {
             GeometryReader { proxy in
                 Color.clear
-                    .onChange(of: ChatFoldDeck.make(height: proxy.size.height, fold: WindowFold.reading(proxy)), initial: true) { _, made in
+                    .onChangeCompat(of: ChatFoldDeck.make(height: proxy.size.height, fold: WindowFold.reading(proxy)), initial: true) { _, made in
                         if deck.wrappedValue != made { deck.wrappedValue = made }
                     }
             }
@@ -188,7 +188,7 @@ extension View {
         .background {
             GeometryReader { proxy in
                 Color.clear
-                    .onChange(of: ChatFoldDeck.isLaptop(fold: WindowFold.reading(proxy)), initial: true) { _, isLaptop in
+                    .onChangeCompat(of: ChatFoldDeck.isLaptop(fold: WindowFold.reading(proxy)), initial: true) { _, isLaptop in
                         if laptop.wrappedValue != isLaptop { laptop.wrappedValue = isLaptop }
                     }
             }
@@ -299,7 +299,7 @@ private struct MeasuresFoldSheetLower: ViewModifier {
             .background {
                 GeometryReader { proxy in
                     Color.clear
-                        .onChange(of: FoldSheetDetents.lower(proxy), initial: true) { _, next in
+                        .onChangeCompat(of: FoldSheetDetents.lower(proxy), initial: true) { _, next in
                             if lower != next { lower = next }
                         }
                 }

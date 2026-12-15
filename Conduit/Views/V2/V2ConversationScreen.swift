@@ -326,7 +326,7 @@ struct V2ConversationScreen: View {
         ))
         // Group Settings asked for from a room's tile on Bots Home: once
         // that room is open here and Hermes has read its settings.
-        .onChange(of: roomSettingsKey, initial: true) { _, _ in showRequestedRoomSettings() }
+        .onChangeCompat(of: roomSettingsKey, initial: true) { _, _ in showRequestedRoomSettings() }
     }
 
     /// The chat beside its Artifacts or Work panel.
@@ -354,7 +354,7 @@ struct V2ConversationScreen: View {
                 }
                 // The same id opened on another combined dashboard: the panel
                 // reads that chat's artifacts, not the one it was opened beside.
-                .onChange(of: appState.farChat) { _, far in
+                .onChangeCompat(of: appState.farChat) { _, far in
                     sidePanelIDs = appState.activeChatArtifactSessionIDs
                     sidePanelFar = far
                 }
@@ -404,7 +404,7 @@ struct V2ConversationScreen: View {
                     // An iPhone turned sideways for a bot's screen in full
                     // screen keeps its Work panel where it was: moving it
                     // closed the screen opened from it.
-                    .onChange(of: proxy.size.width) { _, width in
+                    .onChangeCompat(of: proxy.size.width) { _, width in
                         screenWidth = holdsWidth
                             ? InterfaceOrientationGate.layoutWidth(live: width, kept: screenWidth) : width
                     }
@@ -420,12 +420,12 @@ struct V2ConversationScreen: View {
                     // The chat open before's Work closes under a Bot Chat
                     // on its way, and doesn't come back over the one that
                     // lands. (Here, off the screen's long modifier chain.)
-                    .onChange(of: appState.botChatComingOverAnother) { _, coming in
+                    .onChangeCompat(of: appState.botChatComingOverAnother) { _, coming in
                         if coming != nil { workPanelOpen = false }
                     }
                     // A workstream's Back beside the list: the Bot Chat it
                     // went to is known as one (issue 3771).
-                    .onChange(of: appState.chatBotChatProfile) { _, _ in reopenWorkPanelIfReturning() }
+                    .onChangeCompat(of: appState.chatBotChatProfile) { _, _ in reopenWorkPanelIfReturning() }
             }
         }
     }
@@ -436,7 +436,7 @@ struct V2ConversationScreen: View {
         columnsLaidOut
         // A file path tapped in a reply: the Folder tab beside the chat, or
         // in the chat's Artifacts sheet on a phone. The tab takes the path.
-        .onChange(of: appState.workspaceReveal?.id) { _, id in
+        .onChangeCompat(of: appState.workspaceReveal?.id) { _, id in
             guard id != nil, appState.activeRoomSurface == nil else { return }
             openArtifacts(tab: .folder)
         }
@@ -452,7 +452,7 @@ struct V2ConversationScreen: View {
         }
         // With "Chat popped" and "Bots shown", a pop's steps on a trace.
         .onDisappear { ResponsivenessSignposts.signposter.emitEvent("Conversation disappeared") }
-        .onChange(of: watchedChat) { old, new in
+        .onChangeCompat(of: watchedChat) { old, new in
             let opened = old.openChat != new.openChat
             // The swap is heard of as the transcript draws the other chat,
             // so its slide is asked for before its rows land; the open
@@ -518,7 +518,7 @@ struct V2ConversationScreen: View {
         // The bot's overview and Edit Bot cover the chat too, and a room's
         // settings, info, picture picker and disband prompt cover the room
         // (issue 2064).
-        .onChange(of: sheetCoversChat) { _, covered in
+        .onChangeCompat(of: sheetCoversChat) { _, covered in
             appState.chatCoveredBySheet = covered
             // What came in under the sheet is read once it closes (#1579).
             if !covered { appState.clearShownChatNotifications() }
@@ -575,7 +575,7 @@ struct V2ConversationScreen: View {
             BotEditorSheet(mode: mode) { _, warning, _ in pendingEditBotWarning = warning }
                 .environmentObject(appState)
         }
-        .onChange(of: appState.activeDashboardID) { _, _ in
+        .onChangeCompat(of: appState.activeDashboardID) { _, _ in
             workPanelOpen = false
             editAfterOverview = nil
             screenTarget = nil
@@ -1080,7 +1080,7 @@ struct StripNeedsYou: ViewModifier {
             .onChange(of: slot) { read() }
             // The list covers the chat, as the chat's other sheets do: what
             // comes in under it is read once it closes (#1579).
-            .onChange(of: showsList) { _, covered in
+            .onChangeCompat(of: showsList) { _, covered in
                 appState.chatCoveredBySheet = covered
                 if !covered { appState.clearShownChatNotifications() }
             }

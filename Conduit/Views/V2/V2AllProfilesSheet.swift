@@ -77,7 +77,7 @@ struct V2AllProfilesSheet: View {
                 }
             }
             .task { dashboardRows = SavedDashboardRowModel.rows(appState) }
-            .onChange(of: appState.savedDashboardRegistry) { _, _ in dashboardRows = SavedDashboardRowModel.rows(appState) }
+            .onChangeCompat(of: appState.savedDashboardRegistry) { _, _ in dashboardRows = SavedDashboardRowModel.rows(appState) }
             .toolbar(.hidden, for: .navigationBar)
             .safeAreaInset(edge: .top, spacing: 0) {
                 ConduitSheetHeader(title: AppLocalization.string("Show in All", table: .chat), close: { dismiss() })

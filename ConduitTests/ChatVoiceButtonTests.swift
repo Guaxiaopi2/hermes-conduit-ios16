@@ -321,7 +321,7 @@ extension ComposerFullEditorTests {
                 .background(
                     GeometryReader { proxy in
                         Color.clear.onAppear { measuredFrame = proxy.frame(in: .global) }
-                            .onChange(of: proxy.frame(in: .global)) { _, frame in measuredFrame = frame }
+                            .onChangeCompat(of: proxy.frame(in: .global)) { _, frame in measuredFrame = frame }
                     }
                 )
         )
