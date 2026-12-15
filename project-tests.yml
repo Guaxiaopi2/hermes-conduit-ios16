@@ -1,0 +1,19 @@
+# xcodegen overlay for CI test builds: `xcodegen generate --spec project-tests.yml`.
+#
+# The tests run the iPhone app only, so this drops what the app embeds but no
+# test exercises: the Apple Watch app (a second platform, compiled from
+# scratch on every run) and the app extensions. Everything else is
+# project.yml unchanged. The nightly unit shards and timing repeats and the App
+# Store screenshots capture job build it; Smoke (every PR and push, ci.yml),
+# the nightly UI jobs and every TestFlight archive build the full app.
+include:
+  - path: project.yml
+targets:
+  Conduit:
+    # Every package project.yml's Conduit target depends on is listed again
+    # here: REPLACE drops them all, and a missing one fails every nightly
+    # unit and timing build (SwiftMath, 2026-11-30, #3580). The contract test
+    # test_app_only_overlay_keeps_every_package checks it.
+    dependencies:REPLACE:
+      - package: WebRTC
+      - package: SwiftMath

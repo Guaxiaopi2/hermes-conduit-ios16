@@ -1,0 +1,297 @@
+import XCTest
+@testable import Conduit
+
+/// The app icon's number counts only what the Chats list's Unread and
+/// Needs you list (issue 4295). An extension, so no new class to plan.
+extension NotificationCopyTests {
+    private func badgeRow(_ id: String, profile: String, title: String = "Plans", source: SessionSource = .chat,
+                          unread: Bool = true) -> SessionSummary {
+        var row = SessionSummary(id: id, alternateIds: [], title: title, model: "Hermes", updatedLabel: "now",
+                                 profile: profile, source: source, isActive: false, isArchived: false, lineageRootId: nil)
+        row.isUnread = unread
+        return row
+    }
+
+    private func badgeIDs(_ chats: [AppIconBadge.Chat]) -> Set<String> {
+        Set(chats.flatMap(\.ids))
+    }
+
+    /// An unread row the list never shows (here a bot's Bot Chat, which
+    /// stays behind its bot) left the number at 1 with nothing to open.
+    @MainActor
+    func testTheBadgeCountsOnlyTheRowsTheChatsListShows() {
+        let defaults = makeScratchDefaults("BadgeListedRows")
+        let appState = AppState(defaults: defaults, loadSavedConnection: false)
+        let profile = appState.activeProfile
+        let atlas = BotProfile(name: "atlas", botTitle: nil, displayName: "atlas", profileDescription: "", model: nil,
+                               provider: nil, hasAvatar: false, isPinned: false, isHiddenByMeta: false,
+                               appearanceColor: nil,
+                               canonicalSession: BotCanonicalSession(id: "bot-chat", resolvedID: nil, lastActive: nil, preview: nil),
+                               lastActive: nil)
+        appState.botModePhase = .available
+        appState.botRoster = [atlas]
+        appState.sessions = [
+            badgeRow("listed", profile: profile),
+            badgeRow("read", profile: profile, unread: false),
+            badgeRow("bot-chat", profile: profile, title: "Bot Chat"),
+        ]
+
+        XCTAssertEqual(appState.chatListUnreadRows(in: defaults).map(\.id), ["listed"])
+        XCTAssertEqual(badgeIDs(appState.appIconBadgeKnownChats(mode: .chats, defaults: defaults)), ["listed"])
+        XCTAssertTrue(appState.appIconBadgeKnownChats(mode: .needsYou, defaults: defaults).isEmpty,
+                      "Needs you only counts no unread row")
+    }
+
+    /// A source Filter ▸ Sources leaves out of Chats leaves the number too,
+    /// as it leaves the list's Unread; a pinned chat of it stays in both.
+    @MainActor
+    func testTheBadgeLeavesOutWhatFilterSourcesHides() {
+        let defaults = makeScratchDefaults("BadgeHiddenSources")
+        let appState = AppState(defaults: defaults, loadSavedConnection: false)
+        let profile = appState.activeProfile
+        appState.sessions = [
+            badgeRow("chat", profile: profile),
+            badgeRow("telegram", profile: profile, source: .telegram),
+        ]
+        XCTAssertEqual(badgeIDs(appState.appIconBadgeKnownChats(mode: .chats, defaults: defaults)), ["chat", "telegram"])
+
+        defaults.set(
+            HiddenChatSources.setting(
+                [.telegram],
+                dashboard: AppState.dashboardPreferenceBucket(appState.activeDashboardID),
+                profile: profile,
+                in: nil
+            ),
+            forKey: HiddenChatSources.key
+        )
+        XCTAssertEqual(appState.chatListUnreadRows(in: defaults).map(\.id), ["chat"])
+        XCTAssertEqual(badgeIDs(appState.appIconBadgeKnownChats(mode: .chats, defaults: defaults)), ["chat"])
+
+        // Pinned, it stays in Chats past the hidden source, and so in the number.
+        appState.pinnedSessionIDs = ["telegram"]
+        XCTAssertEqual(Set(appState.chatListUnreadRows(in: defaults).map(\.id)), ["chat", "telegram"])
+        XCTAssertEqual(badgeIDs(appState.appIconBadgeKnownChats(mode: .chats, defaults: defaults)), ["chat", "telegram"])
+    }
+
+    /// A project Filter ▸ Projects leaves out (Home standing for the chats
+    /// in none) leaves the number too; a pinned chat stays in both.
+    @MainActor
+    func testTheBadgeLeavesOutWhatFilterProjectsHides() {
+        let defaults = makeScratchDefaults("BadgeHiddenProjects")
+        let appState = AppState(defaults: defaults, loadSavedConnection: false)
+        let profile = appState.activeProfile
+        let inWork = badgeRow("in-work", profile: profile)
+        appState.supportsProjects = true
+        appState.projects = [
+            ProjectSummary(id: "home", title: "Home", isHome: true, sessionCount: 0, previewSessions: []),
+            ProjectSummary(id: "work", title: "Work", isHome: false, sessionCount: 1, previewSessions: [inWork]),
+        ]
+        appState.sessions = [inWork, badgeRow("loose", profile: profile)]
+        XCTAssertEqual(badgeIDs(appState.appIconBadgeKnownChats(mode: .chats, defaults: defaults)), ["in-work", "loose"])
+
+        let bucket = AppState.dashboardPreferenceBucket(appState.activeDashboardID)
+        func hide(_ ids: Set<String>) {
+            defaults.set(HiddenChatProjects.setting(ids, dashboard: bucket, profile: profile, in: nil),
+                         forKey: HiddenChatProjects.key)
+        }
+        hide(["work"])
+        XCTAssertEqual(appState.chatListUnreadRows(in: defaults).map(\.id), ["loose"])
+        XCTAssertEqual(badgeIDs(appState.appIconBadgeKnownChats(mode: .chats, defaults: defaults)), ["loose"])
+
+        hide(["work", HiddenChatProjects.noProject])
+        XCTAssertTrue(appState.appIconBadgeKnownChats(mode: .chats, defaults: defaults).isEmpty,
+                      "Home hidden leaves out the chats in no project")
+
+        appState.pinnedSessionIDs = ["loose"]
+        XCTAssertEqual(appState.chatListUnreadRows(in: defaults).map(\.id), ["loose"])
+        XCTAssertEqual(badgeIDs(appState.appIconBadgeKnownChats(mode: .chats, defaults: defaults)), ["loose"])
+    }
+
+    /// Pulse's own chat is a card on the Pulse screen, not a Chats row, so
+    /// it counts in neither.
+    @MainActor
+    func testTheBadgeLeavesOutPulsesOwnChat() {
+        let defaults = makeScratchDefaults("BadgePulseHome")
+        let appState = AppState(defaults: defaults, loadSavedConnection: false)
+        let profile = appState.activeProfile
+        let pulse = badgeRow("pulse", profile: profile, title: "Pulse")
+        appState.sessions = [badgeRow("chat", profile: profile), pulse]
+        XCTAssertEqual(badgeIDs(appState.appIconBadgeKnownChats(mode: .chats, defaults: defaults)), ["chat", "pulse"])
+
+        appState.pulseHomeChatID = "pulse"
+        XCTAssertTrue(appState.isPulseHomeChat(pulse), "the feed names it Pulse's chat")
+        XCTAssertEqual(appState.chatListUnreadRows(in: defaults).map(\.id), ["chat"])
+        XCTAssertEqual(badgeIDs(appState.appIconBadgeKnownChats(mode: .chats, defaults: defaults)), ["chat"])
+    }
+
+    /// What changes which chat is Pulse's counts the number again: the feed's, the chat
+    /// remembered across launches (no `pulseHomeChatID` change to follow
+    /// then) and another combined dashboard's Pulse, which All leaves out.
+    @MainActor
+    func testTheBadgeCountsAgainWhenPulsesChatChanges() {
+        let defaults = makeScratchDefaults("BadgePulseRecount")
+        let appState = AppState(defaults: defaults, loadSavedConnection: false)
+        appState.savedDashboardRegistry.activeDashboardID = UUID()
+        func recounts(_ change: () -> Void) -> Bool {
+            appState.appIconBadgeRefresh?.cancel()
+            appState.appIconBadgeRefresh = nil
+            change()
+            defer { appState.appIconBadgeRefresh?.cancel() }
+            return appState.appIconBadgeRefresh != nil
+        }
+
+        XCTAssertNil(appState.pulseHomeChatID)
+        XCTAssertTrue(recounts { appState.pulseHomeChatID = "feed-pulse" }, "the feed names one")
+        XCTAssertTrue(recounts { appState.pulseHomeChatID = nil }, "the feed names none")
+        XCTAssertTrue(recounts { appState.rememberPulseHome("pulse", profile: nil) }, "a chat remembered")
+        XCTAssertTrue(recounts { appState.rememberPulseHome("pulse", profile: "atlas") }, "its profile")
+        XCTAssertTrue(recounts { appState.rememberPulseHome(nil, profile: nil) }, "forgotten, as when the plugin drops Pulse")
+        XCTAssertTrue(recounts {
+            appState.combinedDashboardPulse[UUID()] = CombinedDashboardPulse(
+                bridge: ObjectIdentifier(appState), unseen: 0, homeChatID: "far-pulse", profile: nil, at: Date())
+        }, "another dashboard's Pulse chat")
+    }
+
+    /// Issue 4366: hidden Bot Chats (`hidden=1`) aren't in `sessions` or
+    /// `allProfilesCatalog.sessions`, so opening or replying in a Bot Chat
+    /// must mark its delivered notifications seen and clear the badge, while a
+    /// newer reply arriving later still counts until seen again.
+    @MainActor
+    func testBadgeClearsHiddenBotChatAfterOpeningAndRecountsOnNewerReply() {
+        let defaults = makeScratchDefaults("BadgeHiddenBotChat")
+        let appState = AppState(defaults: defaults, loadSavedConnection: false)
+        let dashboardID = UUID()
+        let dashboard = SavedDashboard(
+            id: dashboardID,
+            label: "Home",
+            normalizedURL: "https://home.example"
+        )
+        appState.savedDashboardRegistry = SavedDashboardRegistry(activeDashboardID: dashboardID, dashboards: [dashboard])
+        appState.chatReadStateDashboardID = dashboardID
+        appState.isSceneActive = true
+        appState.showSidebar = false
+
+        var clock = Date(timeIntervalSince1970: 1_000)
+        appState.chatReadStateNow = { clock }
+
+        let atlas = BotProfile(
+            name: "atlas", botTitle: nil, displayName: "Atlas", profileDescription: "", model: nil,
+            provider: nil, hasAvatar: false, isPinned: false, isHiddenByMeta: false,
+            appearanceColor: nil,
+            canonicalSession: BotCanonicalSession(id: "bot-canon", resolvedID: "bot-tip", lastActive: 1_000, preview: nil),
+            lastActive: 1_000
+        )
+        appState.botModePhase = .available
+        appState.botRoster = [atlas]
+        // Hidden Bot Chat is NOT in `appState.sessions`.
+        appState.sessions = []
+
+        let deliveredChat = AppIconBadge.Chat(ids: ["bot-canon"], waits: false)
+        let target = ConduitNotificationTarget(
+            profile: "atlas",
+            sessionId: "bot-canon",
+            dashboardID: dashboardID,
+            type: "response.ready"
+        )
+
+        XCTAssertFalse(
+            appState.appIconBadgeKnowsDone(deliveredChat, target: target, deliveredAt: Date(timeIntervalSince1970: 1_000)),
+            "An unopened hidden Bot Chat notification stays counted"
+        )
+
+        // Opening the Bot Chat (under its resolved tip ID) marks all its IDs seen.
+        clock = Date(timeIntervalSince1970: 1_010)
+        appState.noteBotChatSession("bot-tip", profile: "atlas")
+        appState.activeSessionId = "bot-tip"
+        appState.noteActiveChatSeen()
+
+        XCTAssertTrue(
+            appState.appIconBadgeKnowsDone(deliveredChat, target: target, deliveredAt: Date(timeIntervalSince1970: 1_000)),
+            "Opening the Bot Chat marks its delivered notification done and clears the badge"
+        )
+
+        // Leave the Bot Chat; a newer reply lands at t=1050.
+        appState.activeSessionId = "other-chat"
+        appState.botRoster = [BotProfile(
+            name: "atlas", botTitle: nil, displayName: "Atlas", profileDescription: "", model: nil,
+            provider: nil, hasAvatar: false, isPinned: false, isHiddenByMeta: false,
+            appearanceColor: nil,
+            canonicalSession: BotCanonicalSession(id: "bot-canon", resolvedID: "bot-tip", lastActive: 1_050, preview: nil),
+            lastActive: 1_050
+        )]
+        XCTAssertFalse(
+            appState.appIconBadgeKnowsDone(deliveredChat, target: target, deliveredAt: Date(timeIntervalSince1970: 1_050)),
+            "A newer reply after the last seen time counts again on the badge"
+        )
+
+        // Replying in the Bot Chat stamps a newer seen watermark and clears it.
+        clock = Date(timeIntervalSince1970: 1_060)
+        if let botIDs = appState.botChatBadgeSessionIDs(for: "bot-tip") {
+            appState.noteBotChatSeen(sessionIDs: botIDs)
+        }
+        XCTAssertTrue(
+            appState.appIconBadgeKnowsDone(deliveredChat, target: target, deliveredAt: Date(timeIntervalSince1970: 1_050)),
+            "Replying in the Bot Chat clears the newer delivered notification"
+        )
+    }
+
+    /// `.switchFirst` checks the target far dashboard's own `keptBotChatCopies`
+    /// rather than the on-screen dashboard's, so a far Bot Chat seen under one
+    /// alias clears a delivered notification naming another alias kept in the
+    /// far runtime.
+    @MainActor
+    func testBadgeSwitchFirstUsesFarRuntimesKeptBotChatCopies() {
+        let defaults = makeScratchDefaults("BadgeFarBotChatCopies")
+        let appState = AppState(defaults: defaults, loadSavedConnection: false)
+        let activeID = UUID()
+        let farID = UUID()
+        appState.savedDashboardRegistry = SavedDashboardRegistry(
+            activeDashboardID: activeID,
+            dashboards: [
+                SavedDashboard(id: activeID, label: "Home", normalizedURL: "https://home.example"),
+                SavedDashboard(id: farID, label: "Work", normalizedURL: "https://work.example"),
+            ]
+        )
+
+        let farConnection = HermesConnection(baseUrl: "https://127.0.0.9:1", ticket: "far")
+        let kept = KeptDashboardRuntime(
+            client: HermesClient(connection: farConnection, profile: "default"),
+            bridge: DashboardTicketBridge(baseURL: farConnection.baseUrl, dashboardID: farID),
+            connection: farConnection,
+            keptAt: Date()
+        )
+        kept.runtime.keptBotChatCopies["\(farID.uuidString)|atlas"] = AppState.KeptBotChatCopy(
+            sessionIDs: ["far-bot-canon", "far-bot-tip"],
+            transcript: OfflineCachedTranscript(
+                sessionID: "far-bot-tip",
+                title: "Atlas",
+                savedAt: Date(timeIntervalSince1970: 2_000),
+                messages: []
+            )
+        )
+        var farRead = ChatReadState()
+        farRead.markBotChatSeen(sessionIDs: ["far-bot-tip"], at: Date(timeIntervalSince1970: 2_010))
+        kept.runtime.chatReadState = farRead
+        appState.keptDashboardRuntimes[farID] = kept
+        addTeardownBlock { @MainActor in appState.keptDashboardRuntimes[farID] = nil }
+
+        // On-screen runtime has no keptBotChatCopies at all.
+        XCTAssertTrue(appState.keptBotChatCopies.isEmpty)
+
+        let farChat = AppIconBadge.Chat(ids: ["far-bot-canon"], waits: false)
+        let farTarget = ConduitNotificationTarget(
+            profile: "atlas",
+            sessionId: "far-bot-canon",
+            dashboardID: farID,
+            type: "response.ready"
+        )
+        XCTAssertTrue(
+            appState.appIconBadgeKnowsDone(farChat, target: farTarget, deliveredAt: Date(timeIntervalSince1970: 2_000)),
+            "Far dashboard's keptBotChatCopies aliases bridge far-bot-canon to far-bot-tip's seen watermark"
+        )
+        XCTAssertFalse(
+            appState.appIconBadgeKnowsDone(farChat, target: farTarget, deliveredAt: Date(timeIntervalSince1970: 2_050)),
+            "A newer far notification after the far seen time still counts"
+        )
+    }
+}

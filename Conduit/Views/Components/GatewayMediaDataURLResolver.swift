@@ -1,0 +1,322 @@
+//
+//  GatewayMediaDataURLResolver.swift
+//  Conduit
+//
+//  A stable presentation dependency for gateway `MEDIA:` resolution.
+//
+//  Assistant/user Markdown content needs `AppState.gatewayMediaDataURL`
+//  for gateway-hosted images, but capturing AppState (or building a fresh
+//  closure each body evaluation) inside a settled row would either
+//  subscribe the row to every AppState publish — invalidating hundreds of
+//  settled rows on each streaming tick — or defeat SwiftUI's Equatable
+//  gating because closures never compare equal. This resolver is a small
+//  object with a stable identity per profile: rows hold it as a plain
+//  reference, compare it by identity, and build the per-call closure
+//  inside their own body.
+//
+//  AppState owns the canonical instance (see
+//  `AppState.gatewayMediaResolver`) so ChatView's FIRST body pass already
+//  has a resolver — no nil → resolver invalidation pass over the settled
+//  transcript after appear. The appState reference is weak because the
+//  AppState-cached resolver would otherwise retain its owner in a cycle;
+//  AppState outlives every view that holds the resolver.
+//
+
+import SwiftUI
+
+/// A gateway file read: its data URL, or why there's none.
+enum GatewayMediaRead: Equatable, Sendable {
+    case dataURL(String)
+    /// Hermes answered and can't give it: gone, unreadable or too large.
+    case gone
+    /// Hermes couldn't be asked just now; a later ask may read it.
+    case failed
+
+    /// An HTTP status saying the file itself can't be given, rather than
+    /// that the gateway is in trouble (408, 429 and 5xx).
+    static func isRefusal(status: Int) -> Bool {
+        (400..<500).contains(status) && status != 408 && status != 429
+    }
+}
+
+@MainActor
+final class GatewayMediaDataURLResolver {
+    /// Where the files are read.
+    enum Source: Equatable {
+        /// Hermes' own file routes, as the profile.
+        case hermes
+        /// Files sent into a group room, which the plugin stored
+        /// (`/room-files/data-url`): pictures since plugin 0.142, any type
+        /// since 0.143. Nothing else the host holds.
+        case roomFiles
+    }
+
+    /// Which of a room's files a `.roomFiles` resolver reads: Hermes'
+    /// own attachments, and the plugin's stored pictures and other files,
+    /// each only where the host takes that read. A file it can't read
+    /// stays a name, as on an older plugin.
+    struct RoomFileReads: Equatable {
+        var hermesAttachments = false
+        var pluginPictures = false
+        var pluginFiles = false
+
+        func reads(_ file: Attachment) -> Bool {
+            if GroupRoomFilesClient.isHermesAttachment(file) { return hermesAttachments }
+            guard GroupRoomFilesClient.isStoredFile(file) else { return false }
+            return file.kind == .image ? pluginPictures : pluginFiles
+        }
+    }
+
+    private weak var appState: AppState?
+    let profile: String
+    let source: Source
+    /// For `.roomFiles`: which files it reads.
+    let roomFileReads: RoomFileReads
+    /// Dashboard this resolver was built for: a retained resolver must never
+    /// start a request against a different server after a switch.
+    let dashboardID: UUID?
+    /// Reads another combined dashboard's files through its kept
+    /// connection (its Artifacts in All), rather than the one on screen's.
+    let readsKeptDashboard: Bool
+
+    init(appState: AppState, profile: String, source: Source = .hermes, roomFileReads: RoomFileReads = RoomFileReads()) {
+        self.appState = appState
+        self.profile = profile
+        self.source = source
+        self.roomFileReads = roomFileReads
+        self.dashboardID = appState.activeDashboardID
+        readsKeptDashboard = false
+    }
+
+    /// Another combined dashboard's files, read through its kept connection
+    /// while it has one.
+    init(appState: AppState, profile: String, keptDashboardID: UUID) {
+        self.appState = appState
+        self.profile = profile
+        source = .hermes
+        roomFileReads = RoomFileReads()
+        dashboardID = keptDashboardID
+        readsKeptDashboard = true
+    }
+
+    var currentAppState: AppState? {
+        guard let appState, bridge(in: appState) != nil || !readsKeptDashboard,
+              readsKeptDashboard || appState.activeDashboardID == dashboardID || farRuntime(appState) != nil
+        else { return nil }
+        return appState
+    }
+
+    /// The runtime of the dashboard it was built for, when that's another
+    /// combined dashboard's surface on screen (a far group chat opened in
+    /// place, no-switch stage 2): its reads run on that runtime.
+    private func farRuntime(_ appState: AppState) -> DashboardRuntime? {
+        guard !readsKeptDashboard, let dashboardID, dashboardID != appState.dashboardIDOnScreen,
+              let runtime = appState.runtime(for: dashboardID), runtime !== appState.runtimeOnScreen else { return nil }
+        return runtime
+    }
+
+    /// Runs a read on its far dashboard's runtime when it has one and the
+    /// read isn't on it already.
+    private func onItsRuntime<T>(_ appState: AppState, _ body: () async -> T) async -> T {
+        guard let runtime = farRuntime(appState), runtime !== appState.shownRuntime else { return await body() }
+        return await appState.actAcrossAwaits(onRuntime: runtime, body)
+    }
+
+    /// Where its reads go: the kept connection of the dashboard it reads, or
+    /// the one on screen's (a far surface's, its own dashboard's).
+    private func bridge(in appState: AppState) -> DashboardTicketBridge? {
+        guard readsKeptDashboard else { return farRuntime(appState)?.dashboardTicketBridge ?? appState.dashboardTicketBridge }
+        guard let dashboardID, appState.activeDashboardID != dashboardID else { return nil }
+        return appState.keptDashboardRuntimes[dashboardID]?.bridge
+    }
+
+    /// Whether a read's answer is still for the dashboard it was asked of.
+    private func stillCurrent(_ appState: AppState) -> Bool {
+        readsKeptDashboard ? bridge(in: appState) != nil : appState.activeDashboardID == dashboardID
+    }
+
+    /// The connected Hermes' dashboard, while it is still the one this
+    /// resolver was built for (a Desktop card's plugin route, #1522).
+    var connectedDashboardBridge: DashboardTicketBridge? {
+        guard let appState = currentAppState else { return nil }
+        return bridge(in: appState)
+    }
+
+    /// Describe a text preview on the same host and profile as its bytes.
+    func resolvedDocumentPath(for path: String) async -> String? {
+        guard source == .hermes, let appState = currentAppState, let bridge = bridge(in: appState),
+              bridge.dashboardID == dashboardID else { return nil }
+        let visit = appState.dashboardSwitchGeneration
+        let resolved = try? await AppState.resolvedWorkspaceFilePath(path, profile: profile, bridge: bridge,
+                                                                     explicitProfile: true)
+        guard !Task.isCancelled, visit == appState.dashboardSwitchGeneration, self.bridge(in: appState) === bridge
+        else { return nil }
+        return resolved
+    }
+
+    /// Grants an edit only for an original path on a workspace-capable host.
+    /// Every request rechecks the captured bridge, including a large save
+    /// that yields while its body is encoded.
+    func documentEditor(for path: String) -> WorkspaceDocumentEditing? {
+        guard source == .hermes, AppState.isAbsoluteWorkspacePath(path),
+              WorkspaceDocumentPolicy.canEditOriginal(at: path),
+              let root = AppState.parentWorkspacePath(path),
+              let appState = currentAppState, let bridge = bridge(in: appState), bridge.dashboardID == dashboardID,
+              let encoded = DashboardPath.encodedQueryComponent(path) else { return nil }
+        let plugin = if let dashboardID, readsKeptDashboard || dashboardID != appState.dashboardIDOnScreen {
+            appState.runtime(for: dashboardID)?.notifierPlugin
+        } else {
+            Optional(appState.notifierPlugin)
+        }
+        guard plugin?.reports(WorkspaceFilesClient.capability) == true else { return nil }
+
+        let visit = appState.dashboardSwitchGeneration
+        let isCurrent: @MainActor () -> Bool = { [weak self, weak appState] in
+            guard let self, let appState else { return false }
+            return visit == appState.dashboardSwitchGeneration && self.currentAppState != nil
+                && self.bridge(in: appState) === bridge
+        }
+        let client = WorkspaceFilesClient(profile: profile, explicitProfile: true, request: { path, method, body in
+            guard isCurrent() else { throw DashboardTicketBridgeError.notReady }
+            return try await bridge.requestJSON(path: path, method: method, body: body, timeoutMilliseconds: 45_000)
+        }, sendEncoded: { path, body in
+            guard isCurrent() else { throw DashboardTicketBridgeError.notReady }
+            return try await bridge.requestEncodedJSON(path: path, encodedBody: body,
+                                                       timeoutMilliseconds: max(45_000, body.count / 64))
+        })
+        let endpoint = DashboardPath.withExplicitProfile("/api/fs/read-data-url?path=\(encoded)", profile: profile)
+        return WorkspaceDocumentEditing(path: path, root: root, client: client, resolvePath: { [profile] in
+            guard isCurrent() else { throw DashboardTicketBridgeError.notReady }
+            let resolvedPath = try await AppState.resolvedWorkspaceFilePath(path, profile: profile, bridge: bridge,
+                                                                         explicitProfile: true)
+            guard isCurrent() else { throw DashboardTicketBridgeError.notReady }
+            return resolvedPath
+        }, dataURL: { [weak appState] in
+            guard let appState, isCurrent(),
+                  case .dataURL(let dataURL) = await appState.dataURLRead(endpoint: endpoint, through: bridge),
+                  isCurrent() else { return nil }
+            return dataURL
+        }, didSave: { [weak appState] in
+            if isCurrent(), !self.readsKeptDashboard, appState?.activeDashboardID == self.dashboardID {
+                appState?.noteWorkspaceToolCompleted("write_file")
+            }
+        })
+    }
+
+    /// The chat's Live Pages (`::page{id=…}`), read as its profile on its
+    /// own dashboard, while that dashboard's plugin keeps pages. Every
+    /// request rechecks that the bridge is still this resolver's, so a
+    /// page's storage never writes to the dashboard a switch brought.
+    var pagesClient: PagesClient? {
+        guard source == .hermes, let appState = currentAppState, let bridge = bridge(in: appState),
+              bridge.dashboardID == dashboardID else { return nil }
+        let plugin = if let dashboardID, readsKeptDashboard || dashboardID != appState.dashboardIDOnScreen {
+            appState.runtime(for: dashboardID)?.notifierPlugin
+        } else {
+            Optional(appState.notifierPlugin)
+        }
+        guard plugin?.reports(PagesClient.capability) == true else { return nil }
+        let visit = appState.dashboardSwitchGeneration
+        return PagesClient(profile: profile) { [weak self, weak appState] path, method, body in
+            guard let self, let appState, visit == appState.dashboardSwitchGeneration,
+                  self.currentAppState != nil, self.bridge(in: appState) === bridge else {
+                throw DashboardTicketBridgeError.notReady
+            }
+            return try await bridge.requestJSON(path: path, method: method, body: body,
+                                                timeoutMilliseconds: method == "GET" ? 30_000 : 20_000)
+        }
+    }
+
+    func dataURL(for path: String) async -> String? {
+        if case .dataURL(let dataURL) = await read(for: path) { return dataURL }
+        return nil
+    }
+
+    /// As `dataURL(for:)`, saying why there's none (issue 2015).
+    func read(for path: String) async -> GatewayMediaRead {
+        guard let appState = currentAppState else { return .failed }
+        if let runtime = farRuntime(appState), runtime !== appState.shownRuntime {
+            return await onItsRuntime(appState) { await read(for: path) }
+        }
+        let result: GatewayMediaRead
+        switch source {
+        case .hermes: result = await appState.gatewayMediaRead(for: path, profile: profile, through: bridge(in: appState))
+        case .roomFiles: result = await appState.roomFileRead(for: path)
+        }
+        return stillCurrent(appState) ? result : .failed
+    }
+
+    /// The file itself on disk, for media too large for a data URL (#569).
+    func file(for path: String, maxBytes: Int = DashboardFileDownloadLimits.maxBytes) async -> GatewayMediaFileResult {
+        guard source == .hermes, let appState = currentAppState else { return .unavailable }
+        if let runtime = farRuntime(appState), runtime !== appState.shownRuntime {
+            return await onItsRuntime(appState) { await file(for: path, maxBytes: maxBytes) }
+        }
+        let result = await appState.gatewayMediaFile(for: path, profile: profile, maxBytes: maxBytes,
+                                                     through: bridge(in: appState))
+        guard stillCurrent(appState) else {
+            if case .downloaded(let download) = result {
+                MediaPreviewPresenter.removeDirectory(download.directory)
+            }
+            return .unavailable
+        }
+        return result
+    }
+
+    /// A picture stored inside a persisted message, for when its file is
+    /// gone from the server (#652).
+    func inlineImageDataURL(_ ref: InlineImageRef) async -> String? {
+        guard source == .hermes, !readsKeptDashboard, let appState = currentAppState else { return nil }
+        if let runtime = farRuntime(appState), runtime !== appState.shownRuntime {
+            return await onItsRuntime(appState) { await inlineImageDataURL(ref) }
+        }
+        let result = await appState.transcriptInlineImageDataURL(ref)
+        return appState.activeDashboardID == dashboardID ? result : nil
+    }
+
+    /// Where a chat picture is kept on the phone: by the server file it
+    /// names, else by its place inside its message. Scoped to the connected
+    /// Hermes so two servers' same-named files never mix.
+    func imageCacheKey(for attachment: Attachment) -> String? {
+        guard currentAppState != nil else { return nil }
+        let dashboard = dashboardID?.uuidString ?? ""
+        if attachment.uri.hasPrefix("/") {
+            return TranscriptImageCache.key(dashboard: dashboard, profile: profile, path: attachment.uri)
+        }
+        if let ref = attachment.inlineImage {
+            return TranscriptImageCache.key(dashboard: dashboard, inlineImage: ref)
+        }
+        return nil
+    }
+
+    /// Where a reply's `MEDIA:` picture is kept on the phone, scoped like
+    /// a server file attachment.
+    func imageCacheKey(forMediaPath path: String) -> String? {
+        guard currentAppState != nil, !path.isEmpty else { return nil }
+        return TranscriptImageCache.key(dashboard: dashboardID?.uuidString ?? "", profile: profile, path: path)
+    }
+}
+
+/// A gateway `MEDIA:` file fetched for opening.
+enum GatewayMediaFileResult: Sendable {
+    /// On disk; the receiver owns the file's directory.
+    case downloaded(DashboardDownloadedFile)
+    /// Larger than the phone downloads.
+    case tooLarge
+    /// Not fetched: an older Hermes without `/api/fs/download`, no sign-in
+    /// yet, or a network failure. The data URL is the fallback.
+    case unavailable
+}
+
+private struct GatewayMediaFilesKey: EnvironmentKey {
+    static let defaultValue: GatewayMediaDataURLResolver? = nil
+}
+
+extension EnvironmentValues {
+    /// Where Markdown's gateway file cards download videos, audio and
+    /// documents from (#569). Nil keeps them on the data URL path alone.
+    var gatewayMediaFiles: GatewayMediaDataURLResolver? {
+        get { self[GatewayMediaFilesKey.self] }
+        set { self[GatewayMediaFilesKey.self] = newValue }
+    }
+}

@@ -1,0 +1,74 @@
+name: Build IPA (iOS 16)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode 16
+        run: |
+          set -euo pipefail
+          XCODE_APP="$(ls -d /Applications/Xcode_16*.app 2>/dev/null | sort -V | tail -1 || true)"
+          if [ -z "$XCODE_APP" ]; then XCODE_APP="/Applications/Xcode.app"; fi
+          sudo xcode-select -switch "$XCODE_APP/Contents/Developer"
+          xcodebuild -version
+
+      - name: Install xcodegen
+        run: command -v xcodegen || brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Archive
+        run: |
+          set -o pipefail
+          mkdir -p build/archive
+          xcodebuild archive \
+            -project Conduit.xcodeproj \
+            -scheme Conduit \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath build/archive/Conduit.xcarchive \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            2>&1 | tee build/xcodebuild.log | grep -E "error:|\*\* ARCHIVE" | head -120 || true
+          exit ${PIPESTATUS[0]}
+
+      - name: Package IPA
+        if: success()
+        run: |
+          set -euo pipefail
+          mkdir -p build/ipa/Payload
+          cp -R build/archive/Conduit.xcarchive/Products/Applications/Conduit.app build/ipa/Payload/
+          cd build/ipa
+          zip -r -q ../../Conduit.ipa Payload
+          cd ../..
+          shasum -a 256 Conduit.ipa > Conduit.ipa.sha256
+          ls -lh Conduit.ipa
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build/xcodebuild.log
+          retention-days: 14
+
+      - name: Upload IPA
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Conduit-ipa
+          path: |
+            Conduit.ipa
+            Conduit.ipa.sha256
+          retention-days: 14

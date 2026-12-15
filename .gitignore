@@ -1,0 +1,54 @@
+# Xcode
+*.xcodeproj/
+*.xcworkspace/
+xcuserdata/
+DerivedData/
+build/
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Swift Package Manager
+.build/
+Package.resolved
+
+# Local Git worktrees
+.worktrees/
+
+# macOS
+.DS_Store
+*.swp
+*~
+
+# Secrets
+.env
+*.p8
+*.p12
+*.mobileprovision
+TestResults*.xcresult
+ci-logs/
+
+# CI local run directories (the CI workspace uses the same paths)
+ci-derived-data/
+ci-lane/
+ci-artifacts/
+.scratch-obs/
+__pycache__/
+
+# Agent-session artifacts (stray SDD reports previously leaked in via a PR)
+.superpowers/
+
+# Local agent workspace (machine-specific, not for the public repo)
+AGENTS.md
+.ios-test.json
+.dsh/
+.zcode/
+/workflows/
+.test-runs/
+
+# Claude Code: personal settings and local worktrees
+.claude/settings.local.json
+.claude/worktrees/
+
+# PR Smoke's generated spec (scripts/smoke-test-sources.py)
+ci-smoke-project.yml
