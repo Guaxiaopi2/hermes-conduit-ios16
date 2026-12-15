@@ -218,6 +218,11 @@ struct BotRosterView: View {
 
     @ViewBuilder
     private func bodyOverlays<S: View>(_ content: S) -> some View {
+        bodyOverlaysC(bodyOverlaysB(bodyOverlaysA(content)))
+    }
+
+    @ViewBuilder
+    private func bodyOverlaysA<S: View>(_ content: S) -> some View {
         content
         .confirmationDialog(
             AppLocalization.string("Delete this group chat?"),
@@ -317,6 +322,11 @@ struct BotRosterView: View {
         .onChangeCompat(of: appState.isConnected, initial: true) { _, connected in
             if connected, managementNotice == AppState.connectToChatWithBotsMessage { managementNotice = nil }
         }
+    }
+
+    @ViewBuilder
+    private func bodyOverlaysB<S: View>(_ content: S) -> some View {
+        content
         .sheet(item: $overviewBot, onDismiss: {
             overviewDashboardID = nil
             if let bot = editAfterOverview {
@@ -427,6 +437,11 @@ struct BotRosterView: View {
         } message: { _ in
             Text(AppLocalization.string("Its bots move to Other, and its group chats back to Group Chats.", table: .bots))
         }
+    }
+
+    @ViewBuilder
+    private func bodyOverlaysC<S: View>(_ content: S) -> some View {
+        content
         .task(id: rosterRefreshKey) {
             // Not during a pop's slide (`V2ShownUpdates.settled`).
             await updates.settled()
