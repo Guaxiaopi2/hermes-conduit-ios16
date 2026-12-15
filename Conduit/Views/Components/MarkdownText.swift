@@ -282,6 +282,7 @@ private struct MarkdownSelectionHighlightOverlay: UIViewRepresentable {
 /// view that drew its own content kept a transparent bitmap the size of
 /// the message, made again each time its row scrolled into view.
 private final class MarkdownSelectionHighlightView: UIView {
+    private var traitObserver: NSObjectProtocol?
     weak var coordinator: MarkdownSelectionCoordinator?
     /// Nil draws the standard blue.
     var selectionTint: UIColor?
@@ -295,9 +296,10 @@ private final class MarkdownSelectionHighlightView: UIView {
         isOpaque = false
         backgroundColor = .clear
         isUserInteractionEnabled = false
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ConduitAccentTrait.self]) { (view: MarkdownSelectionHighlightView, _: UITraitCollection) in
-            view.refresh()
-        }
+        // iOS 16: no registerForTraitChanges; refresh on the accessibility trait notification.
+        traitObserver = NotificationCenter.default.addObserver(
+            forName: UIAccessibility.traitCollectionDidChangeNotification, object: nil, queue: .main
+        ) { [weak self] _ in self?.refresh() }
     }
 
     required init?(coder: NSCoder) {
@@ -3345,7 +3347,7 @@ private struct GatewayMediaFileCard: View {
 /// invalid characters without encoding URL delimiters or double-encoding `%XX`.
 enum WebFallbackImageDestination {
     static func resolve(_ value: String) -> URL? {
-        if let strictURL = URL(string: value, encodingInvalidCharacters: false),
+        if #available(iOS 17.0, *), let strictURL = URL(string: value, encodingInvalidCharacters: false),
            isValidWebDestination(strictURL) {
             return strictURL
         }

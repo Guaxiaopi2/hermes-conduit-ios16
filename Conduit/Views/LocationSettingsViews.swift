@@ -915,7 +915,6 @@ struct LocationPlaceEditor: View {
     @State private var isSearching = false
     @State private var isLocating = false
     @State private var message: String?
-    @State private var camera: MapCameraPosition = .automatic
 
     init(draft: LocationPlaceDraft, canLocate: Bool, save: @escaping (LocationSavedPlace) -> Void,
          delete: @escaping (String) -> Void, cancel: @escaping () -> Void, locate: @escaping () async -> CLLocation?) {
@@ -925,9 +924,6 @@ struct LocationPlaceEditor: View {
         self.delete = delete
         self.cancel = cancel
         self.locate = locate
-        if let coordinate = draft.coordinate {
-            _camera = State(initialValue: .region(MKCoordinateRegion(center: MapDatum.toMap(coordinate), latitudinalMeters: 1_200, longitudinalMeters: 1_200)))
-        }
     }
 
     var body: some View {
@@ -954,17 +950,21 @@ struct LocationPlaceEditor: View {
                 }
                 ConduitSettingsSection(title: AppLocalization.string("Where", table: .phone), symbol: "map", tint: .blue) {
                     if let coordinate = draft.coordinate.map(MapDatum.toMap) {
-                        // The draft is WGS-84 like the fixes; the map draws it where Apple Maps puts it.
-                        Map(position: $camera) {
-                            MapCircle(center: coordinate, radius: draft.radius)
-                                .foregroundStyle(Color.blue.opacity(0.2))
-                                .stroke(Color.blue, lineWidth: 1)
-                            Marker(draft.name, coordinate: coordinate)
+                        // iOS 16: SwiftUI Map (iOS 17) is unavailable; show the
+                        // coordinates and radius in a card instead.
+                        VStack(alignment: .leading, spacing: 4) {
+                            Label(draft.name, systemImage: "mappin.circle.fill")
+                                .font(.subheadline.weight(.semibold))
+                            Text(String(format: "%.5f, %.5f", coordinate.latitude, coordinate.longitude))
+                                .font(.caption.monospacedDigit())
+                                .foregroundStyle(.secondary)
+                            Text(String(format: "%.0f m", draft.radius))
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
                         }
-                        .frame(height: 180)
-                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                        // The caption below says the radius; the map adds nothing for VoiceOver.
-                        .accessibilityHidden(true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(12)
+                        .background(Color.blue.opacity(0.08), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                     }
                     if canLocate {
                         Button {
@@ -1035,7 +1035,6 @@ struct LocationPlaceEditor: View {
 
     private func setCoordinate(_ coordinate: CLLocationCoordinate2D) {
         draft.coordinate = coordinate
-        camera = .region(MKCoordinateRegion(center: MapDatum.toMap(coordinate), latitudinalMeters: 1_200, longitudinalMeters: 1_200))
     }
 
     private func useCurrentLocation() {

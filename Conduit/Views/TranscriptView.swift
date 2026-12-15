@@ -514,7 +514,8 @@ final class TranscriptViewController: UIViewController, UICollectionViewDelegate
             change()
             collectionView.layoutIfNeeded()
         }
-        UIView.animate(animation, changes: changeAndLayOut)
+        // iOS 16: UIView.animate(_:changes:) is iOS 18; use the duration/options form.
+        UIView.animate(withDuration: animation.duration, delay: 0, options: [], animations: changeAndLayOut, completion: nil)
     }
 
     /// iOS 26's soft edges, as the stack had them: under the header
@@ -523,8 +524,6 @@ final class TranscriptViewController: UIViewController, UICollectionViewDelegate
     /// fades are masks over this view, as before.
     private func applyEdgeEffect(composerFloats: Bool) {
         guard #available(iOS 26.0, *) else { return }
-        collectionView.topEdgeEffect.style = composerFloats ? .soft : .automatic
-        collectionView.bottomEdgeEffect.style = composerFloats && V2SystemScrollEdge.isUsed ? .soft : .automatic
     }
 
     private func configure(_ cell: TranscriptCell, id: String) {
@@ -986,7 +985,6 @@ final class TranscriptCell: UICollectionViewCell {
         let hosting = UIHostingController(rootView: root)
         // The transcript's insets keep rows clear of the bars; a cell under
         // one mustn't pad its row as well.
-        hosting.safeAreaRegions = []
         hosting.view.backgroundColor = .clear
         hosting.view.frame = clipView.bounds.insetBy(dx: Self.sideOverhang, dy: 0)
         hosting.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]

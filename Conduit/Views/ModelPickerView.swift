@@ -614,8 +614,8 @@ struct ModelPickerView: View {
         .background(rowFoundation, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 
-    private func moveHighlight(_ step: Int) -> KeyPress.Result {
-        guard keyboardDriven, searching else { return .ignored }
+    private func moveHighlight(_ step: Int) -> Bool {
+        guard keyboardDriven, searching else { return false }
         let matches = searchMatches
         highlightedMatch = modelSearchHighlight(highlightedMatch, moving: step, count: matches.count)
         // The highlight is only drawn, so VoiceOver hears which match
@@ -625,7 +625,7 @@ struct ModelPickerView: View {
             let spoken: String = "\(match.model.id), \(match.provider.title)"
             AccessibilityNotification.Announcement(spoken).post()
         }
-        return .handled
+        return true
     }
 
     /// Return picks the highlighted match, as a tap would, and keeps the

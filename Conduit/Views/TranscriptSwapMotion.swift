@@ -256,8 +256,12 @@ enum TranscriptSwapSlide {
     }
 
     static func `in`(from distance: CGFloat, opacity: Float) -> CAAnimation {
-        let move = CASpringAnimation(perceptualDuration: 0.32, bounce: 0)
-        move.keyPath = "transform.translation.x"
+        // iOS 16: perceptualDuration/bounce initializer is iOS 17; use the classic spring params.
+        let move = CASpringAnimation(keyPath: "transform.translation.x")
+        move.mass = 1
+        move.stiffness = 380
+        move.damping = 30
+        move.duration = 0.32
         move.fromValue = distance
         move.toValue = 0
         let fade = CABasicAnimation(keyPath: "opacity")

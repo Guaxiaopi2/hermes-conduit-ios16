@@ -1270,7 +1270,6 @@ struct V2ChatsView: View {
                         )) {
                             Label(AppLocalization.string("Group by profile", table: .chat), systemImage: "rectangle.stack")
                         }
-                        .menuActionDismissBehavior(.disabled)
                     }
                 }
 
@@ -1324,7 +1323,6 @@ struct V2ChatsView: View {
         )) {
             Label("\(filterTitle(option)) \(String(filterRows(selection.facet(option), searching: false).count))", systemImage: option.symbol)
         }
-        .menuActionDismissBehavior(option == .all ? .automatic : .disabled)
     }
 
     /// Filter ▸ Projects: every project ticked to start, one tick each, and
@@ -1356,7 +1354,6 @@ struct V2ChatsView: View {
         } label: {
             Label(AppLocalization.string("Projects"), systemImage: "folder")
         }
-        .menuActionDismissBehavior(.disabled)
     }
 
     private func projectToggle(_ id: String, title: String, symbol: String, hidden: Set<String>) -> some View {
@@ -1371,7 +1368,6 @@ struct V2ChatsView: View {
         )) {
             Label(title, systemImage: symbol)
         }
-        .menuActionDismissBehavior(.disabled)
     }
 
     /// Filter ▸ Sources ▸ Show in Chats: every source ticked to start, and
@@ -1401,13 +1397,11 @@ struct V2ChatsView: View {
                     )) {
                         Label(source.label, systemImage: V2SessionFilter.source(source).symbol)
                     }
-                    .menuActionDismissBehavior(.disabled)
                 }
             }
         } label: {
             Label(AppLocalization.string("Show in Chats", table: .chat), systemImage: "eye")
         }
-        .menuActionDismissBehavior(.disabled)
     }
 
     /// The sources Show in Chats offers: the other apps' that have chats

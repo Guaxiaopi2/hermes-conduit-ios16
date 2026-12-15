@@ -36,7 +36,7 @@ enum MarkdownArtifact {
         guard encoded.utf8.count <= ((maxBytes + 2) / 3) * 4,
               let data = DataURLLimits.decodeBase64DataURL(dataURL),
               data.count <= maxBytes, !data.contains(0) else { return nil }
-        return String(validating: data, as: UTF8.self)
+        return String(data: data, encoding: .utf8)
     }
 
     /// Preserve the viewer for non-text and active content, and leave files

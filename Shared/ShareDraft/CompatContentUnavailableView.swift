@@ -46,6 +46,13 @@ extension CompatContentUnavailableView where Description == EmptyView, Actions =
     }
 }
 
+extension CompatContentUnavailableView where Description == EmptyView {
+    /// `ContentUnavailableView { label } actions: { ... }` form.
+    init(@ViewBuilder label: () -> Label, @ViewBuilder actions: () -> Actions) {
+        self.init(label: label, description: { EmptyView() }, actions: actions)
+    }
+}
+
 extension CompatContentUnavailableView where Label == SwiftUI.Label<Text, Image>, Description == Text?, Actions == EmptyView {
     init(_ title: String, systemImage: String, description: Text? = nil) {
         self.init(label: { SwiftUI.Label(title, systemImage: systemImage) },

@@ -10,7 +10,7 @@ struct VoiceAudioSessionConfiguration: Equatable {
     static let capture = Self(
         category: .playAndRecord,
         mode: .voiceChat,
-        options: [.allowBluetoothHFP, .defaultToSpeaker],
+        options: [.allowBluetooth, .defaultToSpeaker],
         outputSampleRate: 16_000,
         outputChannelCount: 1
     )
@@ -25,7 +25,7 @@ struct VoiceAudioSessionConfiguration: Equatable {
     static let nativeCall = Self(
         category: capture.category,
         mode: capture.mode,
-        options: [.allowBluetoothHFP],
+        options: [.allowBluetooth],
         outputSampleRate: capture.outputSampleRate,
         outputChannelCount: capture.outputChannelCount
     )

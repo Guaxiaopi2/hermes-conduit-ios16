@@ -2000,15 +2000,6 @@ extension HermesNativeCalls: PKPushRegistryDelegate {
     /// iOS 26.4+ calls this one instead, saying whether the push needs a
     /// CallKit call: one that can't ring here and needn't be reported
     /// shows none.
-    @available(iOS 26.4, *)
-    nonisolated func pushRegistry(_ registry: PKPushRegistry, didReceiveIncomingVoIPPushWith payload: PKPushPayload, metadata: PKVoIPPushMetadata, withCompletionHandler completion: @escaping @Sendable () -> Void) {
-        let userInfo = payload.dictionaryPayload
-        let mustReport = metadata.mustReport
-        MainActor.assumeIsolated {
-            self.receive(userInfo, mustReport: mustReport, completion: completion)
-        }
-    }
-
     nonisolated func pushRegistry(_ registry: PKPushRegistry, didReceiveIncomingPushWith payload: PKPushPayload, for type: PKPushType, completion: @escaping () -> Void) {
         let userInfo = payload.dictionaryPayload
         // The registry delivers on the main queue; the call is reported

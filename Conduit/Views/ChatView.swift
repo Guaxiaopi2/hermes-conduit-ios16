@@ -5191,7 +5191,6 @@ struct ClarifyQuestionRow: View {
                         }
                     }
                     // Several picks in one go.
-                    .menuActionDismissBehavior(question.multiSelect ? .disabled : .automatic)
                 }
                 Divider()
                 Button {
@@ -6401,7 +6400,6 @@ struct V2SoftTopScrollEdge: ViewModifier {
     func body(content: Content) -> some View {
         if #available(iOS 26.0, *) {
             if isOn && !setsOwnEdge {
-                content.scrollEdgeEffectStyle(.soft, for: .top)
             } else {
                 content
             }

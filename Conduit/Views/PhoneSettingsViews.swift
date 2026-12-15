@@ -869,7 +869,8 @@ private struct PhoneContactAccessPicker: ViewModifier {
     }
 
     private func picker(_ content: Content) -> AnyView {
-        AnyView(content.contactAccessPicker(isPresented: $isPresented) { _ in done() })
+        // iOS 16: contactAccessPicker (iOS 18) is unavailable.
+        AnyView(content)
     }
 }
 

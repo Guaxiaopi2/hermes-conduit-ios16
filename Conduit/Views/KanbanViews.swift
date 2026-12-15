@@ -394,7 +394,7 @@ struct KanbanView: View {
     /// Tests host the real board over a store whose service they supply.
     init(columnsLayout: Bool, store: KanbanStore) {
         self.columnsLayout = columnsLayout
-        _store = State(initialValue: store)
+        _store = StateObject(wrappedValue: store)
     }
 
     /// AppState's changes as the board's screen passes them on

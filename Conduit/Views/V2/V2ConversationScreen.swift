@@ -843,7 +843,6 @@ struct V2ConversationScreen: View {
     @ToolbarContentBuilder
     private var stripNeedsYouItem: some ToolbarContent {
         if #available(iOS 27.1, *) {
-            stripNeedsYouToolbarItem.axisBehavior(.verticalPreferred)
         } else {
             stripNeedsYouToolbarItem
         }

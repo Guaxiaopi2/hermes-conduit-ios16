@@ -134,7 +134,6 @@ extension View {
     func v2EdgeBar<Bar: View>(_ edge: VerticalEdge, @ViewBuilder bar: () -> Bar) -> some View {
         let content = bar()
         if #available(iOS 26.0, *), V2SystemScrollEdge.isUsed {
-            scrollEdgeEffectStyle(.soft, for: edge == .top ? .top : .bottom)
                 .safeAreaBar(edge: edge, spacing: 0) { content }
         } else {
             modifier(V2LegacyEdgeBar(edge: edge, bar: content))

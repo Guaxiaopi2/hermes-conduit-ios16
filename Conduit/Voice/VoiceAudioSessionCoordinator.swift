@@ -105,16 +105,7 @@ final class SharedAVAudioSessionBackend: VoiceAudioSessionBackend {
         // they start an engine, and the async form's completion arrives on
         // a queue of the system's choosing, which this queue must not wait
         // on while the main thread waits on it.
-        if !active, #available(iOS 27, *) {
-            let deactivation: AVAudioSessionDeactivationOptions =
-                options.contains(.notifyOthersOnDeactivation) ? .notifyOthersOnDeactivation : []
-            session.deactivate(options: deactivation) { _, error in
-                if let error {
-                    audioSessionLogger.error("audio session deactivation failed: \(LogRedaction.describing(error), privacy: .public)")
-                }
-            }
-            return
-        }
+        // iOS 16: deactivate(options:completionHandler:) is iOS 27; the blocking call covers it.
         try session.setActive(active, options: options)
     }
 

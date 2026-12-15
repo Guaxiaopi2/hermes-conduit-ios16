@@ -36,9 +36,6 @@ enum TranscriptTouchTrace {
         }
         guard let navigationController else { return }
         watchBackSwipe(navigationController.interactivePopGestureRecognizer, kind: .edge)
-        if #available(iOS 26.0, *) {
-            watchBackSwipe(navigationController.interactiveContentPopGestureRecognizer, kind: .content)
-        }
     }
 
     static func unwatch(_ collectionView: UICollectionView) {

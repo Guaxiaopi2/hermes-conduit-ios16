@@ -281,7 +281,7 @@ struct V2ChatWindow: View {
     static let sceneID = "conduit-chat"
 
     @EnvironmentObject private var appState: AppState
-    @Environment(\.dismissWindow) private var dismissWindow
+    private let dismissWindow: () -> Void = {}
     @Environment(\.scenePhase) private var scenePhase
     let key: String?
     /// Opening its chat again after a relaunch (issue 931): it waits for it

@@ -182,7 +182,7 @@ enum IPhoneVoices {
     /// froze Conduit until the watchdog ended it (relay crash reports,
     /// builds 276 to 281). Callers waiting at once share one read.
     @MainActor static func installed() async -> [IPhoneVoiceOption] {
-        if voicesChanged == nil {
+        if #available(iOS 17.0, *), voicesChanged == nil {
             voicesChanged = NotificationCenter.default.addObserver(
                 forName: AVSpeechSynthesizer.availableVoicesDidChangeNotification,
                 object: nil,
@@ -226,8 +226,10 @@ enum IPhoneVoices {
     /// other the user's own voice.
     private static func readSystemVoices() -> [IPhoneVoiceOption] {
         AVSpeechSynthesisVoice.speechVoices().compactMap { voice in
-            guard !voice.voiceTraits.contains(.isNoveltyVoice),
-                  !voice.voiceTraits.contains(.isPersonalVoice) else { return nil }
+            if #available(iOS 17.0, *) {
+                guard !voice.voiceTraits.contains(.isNoveltyVoice),
+                      !voice.voiceTraits.contains(.isPersonalVoice) else { return nil }
+            }
             return IPhoneVoiceOption(
                 id: voice.identifier,
                 name: plainName(voice.name, quality: voice.quality.rawValue),

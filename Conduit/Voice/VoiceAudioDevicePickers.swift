@@ -103,42 +103,18 @@ final class VoiceInputPicker: NSObject, ObservableObject {
     /// iOS 26 has the in-app picker. Before it, `present()` opens Control
     /// Center's Mic Mode, which iOS offers only while a call records.
     static var hasInputPicker: Bool {
-        if #available(iOS 26.0, *) { return true }
+        // iOS 16: no in-app picker.
         return false
     }
 
     fileprivate func attach(to view: UIView) {
-        if #available(iOS 26.0, *) {
-            if let existing = interaction as? AVInputPickerInteraction {
-                if existing.view !== view {
-                    existing.view?.removeInteraction(existing)
-                    view.addInteraction(existing)
-                }
-                return
-            }
-            let picker = AVInputPickerInteraction()
-            picker.delegate = self
-            view.addInteraction(picker)
-            interaction = picker
-        }
+        // iOS 16: AVInputPickerInteraction (iOS 26) is unavailable; present() falls back to the system mic modes.
     }
 
     func present() {
-        guard #available(iOS 26.0, *), let picker = interaction as? AVInputPickerInteraction else {
-            AVCaptureDevice.showSystemUserInterface(.microphoneModes)
-            return
-        }
-        guard !picker.isPresented else { return }
-        if !coordinator.hasCaptureOwner, lease == nil {
-            do {
-                lease = try coordinator.acquire(.conversationCapture)
-            } catch {
-                devicePickerLogger.error("input picker could not take the session: \(LogRedaction.describing(error), privacy: .public)")
-                return
-            }
-        }
-        preferredInputAtPresent = AVAudioSession.sharedInstance().preferredInput?.uid
-        picker.present()
+        // iOS 16: the in-app input picker (AVInputPickerInteraction, iOS 26) is unavailable;
+        // open the system Mic Mode UI instead.
+        AVCaptureDevice.showSystemUserInterface(.microphoneModes)
     }
 
     /// Lets the session go when the picker closes, or the screen holding it does.
@@ -149,26 +125,7 @@ final class VoiceInputPicker: NSObject, ObservableObject {
     }
 }
 
-@available(iOS 26.0, *)
-extension VoiceInputPicker: AVInputPickerInteraction.Delegate {
-    nonisolated func inputPickerInteractionWillBeginPresenting(_ interaction: AVInputPickerInteraction) {}
-    nonisolated func inputPickerInteractionDidEndPresenting(_ interaction: AVInputPickerInteraction) {}
-    nonisolated func inputPickerInteractionWillBeginDismissing(_ interaction: AVInputPickerInteraction) {}
-    nonisolated func inputPickerInteractionDidEndDismissing(_ interaction: AVInputPickerInteraction) {
-        MainActor.assumeIsolated {
-            // Closing the picker without a change keeps the fallback's
-            // restore; re-picking the input already preferred reads the
-            // same, and the restore wins that rarer case.
-            if AVAudioSession.sharedInstance().preferredInput?.uid != preferredInputAtPresent {
-                VoiceBuiltInMicrophoneFallback.userPickedInput()
-            }
-            releaseSession()
-            // Without a lease of its own the session stays; the names
-            // still change with the pick.
-            VoiceAudioRouteNames.shared.refresh()
-        }
-    }
-}
+
 
 /// The view the input picker's interaction hangs on. iOS grows the picker
 /// out of this view and takes its shape, so it is the small rounded control

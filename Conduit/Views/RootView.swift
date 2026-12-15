@@ -11,7 +11,7 @@ import UIKit
 struct RootView: View {
     @EnvironmentObject var appState: AppState
     @Environment(\.scenePhase) private var scenePhase
-    @Environment(\.dismissWindow) private var dismissWindow
+    private let dismissWindow: () -> Void = {}
     @Environment(\.openWindow) private var openWindow
     @Environment(\.supportsMultipleWindows) private var supportsMultipleWindows
     @State private var isPrimaryWindow = false
@@ -420,7 +420,7 @@ struct MainView: View {
         // "Keep phone awake during voice conversations": report the main
         // window's voice-sheet state to `ScreenAwakeCoordinator`, which also
         // owns composer-dictation holds across all windows (#3900).
-        .onChange(
+        .onChangeCompat(
             of: [
                 keepScreenAwake,
                 appState.showVoiceSheet,

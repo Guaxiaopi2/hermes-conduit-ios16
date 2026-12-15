@@ -62,9 +62,6 @@ struct SystemBackSwipeGate: UIViewRepresentable {
         var found = (page.view.gestureRecognizers ?? []).filter { isZoomDismissal($0.name) }
         if let navigation = page.navigationController, navigation.topViewController === page {
             if let edge = navigation.interactivePopGestureRecognizer { found.append(edge) }
-            if #available(iOS 26.0, *), let content = navigation.interactiveContentPopGestureRecognizer {
-                found.append(content)
-            }
         }
         return found
     }

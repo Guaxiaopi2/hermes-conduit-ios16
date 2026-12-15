@@ -1140,9 +1140,14 @@ struct V2FeedCreateSheet: View {
                     }
                 }
             }
-            .navigationDestination(item: $created) { row in
-                V2FeedSettingsForm(appState: appState, model: model, row: row, listedAtOpen: false) { dismiss() }
-                    .navigationBarBackButtonHidden()
+            .navigationDestination(isPresented: Binding(
+                get: { created != nil },
+                set: { if !$0 { created = nil } }
+            )) {
+                if let row = created {
+                    V2FeedSettingsForm(appState: appState, model: model, row: row, listedAtOpen: false) { dismiss() }
+                        .navigationBarBackButtonHidden()
+                }
             }
         }
     }
