@@ -6836,12 +6836,10 @@ enum MessageNormalizer {
             // two sources doesn't re-key the transcript (#1648). Positional
             // ids are the last resort.
             let storedRowID = HermesClient.exactIntValue(obj["row_id"]).flatMap { $0 > 0 ? obj["row_id"] : nil }
-            let id = storedRowID?.descriptiveStringValue
-                ?? obj["id"]?.stringValue
-                ?? obj["id"]?.descriptiveStringValue
-                ?? obj["message_id"]?.stringValue
-                ?? obj["message_id"]?.descriptiveStringValue
-                ?? String(index)
+            let idA: String? = storedRowID?.descriptiveStringValue
+            let idB: String? = obj["id"]?.stringValue ?? obj["id"]?.descriptiveStringValue
+            let idC: String? = obj["message_id"]?.stringValue ?? obj["message_id"]?.descriptiveStringValue
+            let id: String = idA ?? idB ?? idC ?? String(index)
 
             // `display_content` replaces the physical payload for
             // conversational rows. Tool results keep their legacy handling:

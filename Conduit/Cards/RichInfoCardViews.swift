@@ -804,6 +804,14 @@ private struct RichStepTimer: View {
         }
     }
 
+    private func chipForeground(_ left: TimeInterval?) -> Color {
+        left != nil ? Color.white : Color.conduitAccent
+    }
+
+    private func chipBackground(_ left: TimeInterval?) -> Color {
+        left != nil ? Color.conduitUserBubble : Color.conduitAccent.opacity(0.14)
+    }
+
     /// The timer's button: running or Done while `left` is set, ready to
     /// start otherwise.
     private func chip(left: TimeInterval?) -> some View {
@@ -840,10 +848,10 @@ private struct RichStepTimer: View {
             .labelStyle(RichCompactLabelStyle())
             .padding(.horizontal, 9)
             .padding(.vertical, 5)
-            .foregroundStyle(left != nil ? Color.white : Color.conduitAccent)
+            .foregroundStyle(chipForeground(left))
             // Running: white on the sent-bubble fill, which keeps 4.5:1 in
             // dark mode where the accent itself is too light.
-            .background(left != nil ? Color.conduitUserBubble : Color.conduitAccent.opacity(0.14), in: Capsule())
+            .background(chipBackground(left), in: Capsule())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(left != nil ? Text("Stop timer") : Text("Start a \(Self.spoken(seconds)) timer"))

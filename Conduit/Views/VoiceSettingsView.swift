@@ -415,8 +415,11 @@ struct VoiceSettingsView: View {
         }
         .navigationTitle("Voice")
         .navigationBarTitleDisplayMode(.inline)
-        .navigationDestination(item: $providerPage) { kind in
-            providerPageView(kind)
+        .navigationDestination(isPresented: Binding(
+            get: { providerPage != nil },
+            set: { if !$0 { providerPage = nil } }
+        )) {
+            if let kind = providerPage { providerPageView(kind) }
         }
         .task { await load() }
         // Back from a drop with a read Hermes didn't answer: ask again, so

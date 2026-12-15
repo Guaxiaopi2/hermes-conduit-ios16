@@ -151,6 +151,9 @@ enum ConduitAccentChoice: String, CaseIterable, Identifiable, Sendable {
 /// name, so it syncs and reaches the Watch as the presets do; an app too
 /// old to know it reads the default.
 enum ConduitAccent: Hashable, Sendable, RawRepresentable {
+    /// iOS 16: the accent UIKit draws with (no trait definitions available).
+    nonisolated(unsafe) static var current: ConduitAccent = .defaultValue
+
     case preset(ConduitAccentChoice)
     case custom(CustomAccentColor)
 
@@ -254,6 +257,11 @@ extension EnvironmentValues {
         get { self[ConduitAccentEnvironmentKey.self] }
         set { self[ConduitAccentEnvironmentKey.self] = newValue }
     }
+}
+
+extension UITraitCollection {
+    // iOS 16: no UITraitDefinition; read the current accent from a global.
+    var conduitAccent: ConduitAccent { ConduitAccent.current }
 }
 
 extension UIColor {
@@ -887,13 +895,7 @@ struct WindowAccentTint: UIViewRepresentable {
             super.didMoveToWindow()
             if observedWindow !== window {
                 if let styleObserver { NotificationCenter.default.removeObserver(styleObserver) }
-                styleObserver = NotificationCenter.default.addObserver(
-                    forName: UIAccessibility.traitCollectionDidChangeNotification,
-                    object: nil,
-                    queue: .main
-                ) { [weak self] _ in
-                    self?.applyTint()
-                }
+                // iOS 16: no trait-change notification; applyTint() runs on window moves.
                 observedWindow = window
             }
             applyTint()
@@ -904,6 +906,7 @@ struct WindowAccentTint: UIViewRepresentable {
         }
 
         private func applyTint() {
+            ConduitAccent.current = choice
             guard let window else { return }
             // iOS 16: no trait overrides; the window tint is the carrier.
             window.tintColor = choice.color(dark: window.traitCollection.userInterfaceStyle == .dark)

@@ -8,7 +8,6 @@ import UIKit
 /// the text view puts them once a touch mounts it in place of this drawing
 /// (SelectableTextViewHostView).
 final class SelectableTextCanvas: UIView {
-    private var traitObserver: NSObjectProtocol?
     /// Each tile is its own backing store, kept well under the largest a
     /// layer can hold: a long answer can be thousands of points tall.
     static let tileHeight: CGFloat = 1024
@@ -48,10 +47,6 @@ final class SelectableTextCanvas: UIView {
         // stay targets (SelectableTextViewHostView.accessibilityElements).
         isAccessibilityElement = false
         accessibilityElementsHidden = true
-        // iOS 16: no registerForTraitChanges; redraw on the accessibility trait notification.
-        traitObserver = NotificationCenter.default.addObserver(
-            forName: UIAccessibility.traitCollectionDidChangeNotification, object: nil, queue: .main
-        ) { [weak self] _ in self?.redrawTiles() }
     }
 
     @available(*, unavailable)

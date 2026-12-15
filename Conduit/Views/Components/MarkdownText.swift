@@ -282,7 +282,6 @@ private struct MarkdownSelectionHighlightOverlay: UIViewRepresentable {
 /// view that drew its own content kept a transparent bitmap the size of
 /// the message, made again each time its row scrolled into view.
 private final class MarkdownSelectionHighlightView: UIView {
-    private var traitObserver: NSObjectProtocol?
     weak var coordinator: MarkdownSelectionCoordinator?
     /// Nil draws the standard blue.
     var selectionTint: UIColor?
@@ -296,10 +295,6 @@ private final class MarkdownSelectionHighlightView: UIView {
         isOpaque = false
         backgroundColor = .clear
         isUserInteractionEnabled = false
-        // iOS 16: no registerForTraitChanges; refresh on the accessibility trait notification.
-        traitObserver = NotificationCenter.default.addObserver(
-            forName: UIAccessibility.traitCollectionDidChangeNotification, object: nil, queue: .main
-        ) { [weak self] _ in self?.refresh() }
     }
 
     required init?(coder: NSCoder) {

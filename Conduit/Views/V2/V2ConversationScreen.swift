@@ -842,10 +842,7 @@ struct V2ConversationScreen: View {
     /// own.
     @ToolbarContentBuilder
     private var stripNeedsYouItem: some ToolbarContent {
-        if #available(iOS 27.1, *) {
-        } else {
-            stripNeedsYouToolbarItem
-        }
+        stripNeedsYouToolbarItem
     }
 
     private var stripNeedsYouToolbarItem: some ToolbarContent {

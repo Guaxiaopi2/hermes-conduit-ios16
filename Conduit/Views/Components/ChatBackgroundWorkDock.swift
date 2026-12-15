@@ -249,11 +249,7 @@ private struct ChatBackgroundWorkSheet: View {
             }
             .navigationTitle(Text(AppLocalization.string("Background work", table: .chat)))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
-                }
-            }
+            .navigationBarItems(trailing: Button("Done") { dismiss() })
         }
         .foldAwareDetents([.medium, .large])
         .sheet(item: $opened) { sheet in

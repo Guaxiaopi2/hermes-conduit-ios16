@@ -247,8 +247,15 @@ struct HermesCallWaiting: Equatable {
             return question.multiSelect ? ClarifyQuestion.multiSelectAnswer([value]) : value
         }
         let matchesLabel = labels.contains { label in
-            [label, label + ["please"], ["please"] + label,
-             ["choose"] + label, ["pick"] + label, ["the"] + label + ["environment"]].contains(said)
+            let variants: [[String]] = [
+                label,
+                label + ["please"],
+                ["please"] + label,
+                ["choose"] + label,
+                ["pick"] + label,
+                ["the"] + label + ["environment"],
+            ]
+            return variants.contains(said)
         }
         // A label with "Recommended" in its words ("Recommended settings")
         // is still picked by name (issue 3975).

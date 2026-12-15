@@ -98,11 +98,8 @@ enum NotificationKeyRotation {
         var decapsulate: ((Data) throws -> Data)?
         var ek = Data()
         if suite == suitePQ {
-            guard #available(iOS 26.0, *) else { throw RotationError.malformed }
-            let privateKey = try MLKEM768.PrivateKey()
-            ek = privateKey.publicKey.rawRepresentation
-            inner["ek"] = NotificationE2E.base64URL(ek)
-            decapsulate = { try privateKey.decapsulate($0).withUnsafeBytes { Data($0) } }
+            // iOS 16: MLKEM768 (iOS 26 CryptoKit) is unavailable.
+            throw RotationError.malformed
         }
         let sealed = try sealJSON(
             inner,

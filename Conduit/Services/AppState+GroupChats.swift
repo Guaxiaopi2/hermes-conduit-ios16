@@ -868,7 +868,7 @@ extension AppState {
             // actor, which an unchanged list needn't pay (issue 2152).
             _ = try await keepingRead(as: KeptRoute.groupRooms, profile: KeptRoute.everyProfile,
                                       owner: currentDashboardRuntimeOwner(),
-                                      unchanged: { [weak self] rooms in
+                                      unchanged: { [weak self] (rooms: KeptGroupRooms) in
                                           guard let self, self.keptGroupRooms() == rooms else { return false }
                                           stayed = rooms
                                           return true

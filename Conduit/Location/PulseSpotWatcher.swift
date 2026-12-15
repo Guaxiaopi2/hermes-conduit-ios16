@@ -78,7 +78,7 @@ final class PulseSpotWatcher: NSObject, CLLocationManagerDelegate {
     func configure(enabled: Bool, savedPlaces: Int) {
         room = enabled ? max(0, min(Self.maxSpots, Self.conditionLimit - min(savedPlaces, Self.conditionLimit))) : 0
         guard watching else {
-            if state != PulseSpotState() || monitor != nil || hasMonitor() {
+            if state != PulseSpotState() || regionsManager != nil || hasMonitor() {
                 state = PulseSpotState()
                 save(state)
                 queue { await $0.syncMonitor() }

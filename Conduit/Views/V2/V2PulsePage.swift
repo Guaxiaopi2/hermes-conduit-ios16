@@ -496,7 +496,7 @@ struct V2PulsePage: View {
         }
         .sheet(item: $farTask) { sheet in
             KanbanTaskDetailView(task: sheet.task)
-                .environment(sheet.store)
+                .environmentObject(sheet.store)
                 .environmentObject(appState)
                 .presentationDetents([.large])
                 .presentationDragIndicator(.visible)

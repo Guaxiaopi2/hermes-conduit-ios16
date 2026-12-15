@@ -175,7 +175,8 @@ struct WidgetWorkspaceEntityQuery: EntityQuery {
 }
 
 struct WidgetConversationEntityQuery: EntityQuery {
-    @IntentParameterDependency<LauncherWidgetConfigurationIntent>(\.$workspace) var intent
+    // iOS 16: IntentParameterDependency is iOS 17; no dependency injection available.
+    var intent: LauncherWidgetConfigurationIntent? { nil }
     private let snapshotReader: @Sendable () -> WidgetSnapshot?
 
     init() {
@@ -236,19 +237,11 @@ struct LauncherWidgetConfigurationIntent: WidgetConfigurationIntent {
     /// Only the small size asks what its tap opens: the other sizes show all
     /// three actions.
     static var parameterSummary: some ParameterSummary {
-        When(widgetFamily: .equalTo, .systemSmall) {
-            Summary {
-                \.$workspace
-                \.$conversation
-                \.$smallAction
-                \.$hideTitle
-            }
-        } otherwise: {
-            Summary {
-                \.$workspace
-                \.$conversation
-                \.$hideTitle
-            }
+        Summary {
+            \.$workspace
+            \.$conversation
+            \.$smallAction
+            \.$hideTitle
         }
     }
 
@@ -257,5 +250,10 @@ struct LauncherWidgetConfigurationIntent: WidgetConfigurationIntent {
         conversation = nil
         hideTitle = nil
         smallAction = nil
+    }
+
+    // iOS 16: AppIntent requires perform() to satisfy the protocol.
+    func perform() async throws -> some IntentResult {
+        .result()
     }
 }

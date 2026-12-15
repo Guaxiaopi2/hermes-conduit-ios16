@@ -161,11 +161,14 @@ enum ConduitChatSpotlight {
             let chats = ConduitChatCatalog.entities(in: store?.read())
             let index = CSSearchableIndex.default()
             do {
-                // Whole, so a chat that left the snapshot leaves Spotlight.
-                try await index.deleteAppEntities(ofType: ConduitChatEntity.self)
-                // A newer list waits behind this one and replaces it.
-                guard mine == generation else { return }
-                if !chats.isEmpty { try await index.indexAppEntities(chats) }
+                // iOS 16: app-entity Spotlight indexing is iOS 18; index as CSSearchableItems.
+                let items = chats.map { chat -> CSSearchableItem in
+                    let attrs = CSSearchableItemAttributeSet(itemContentType: "public.text")
+                    attrs.title = chat.title ?? AppLocalization.string("Chat")
+                    return CSSearchableItem(uniqueIdentifier: chat.id, domainIdentifier: "conduit.chats", attributeSet: attrs)
+                }
+                index.deleteSearchableItems(withDomainIdentifiers: ["conduit.chats"]) { _ in }
+                if !items.isEmpty { index.indexSearchableItems(items) }
             } catch {
                 logger.error("Spotlight chat index failed: \(LogRedaction.message(error), privacy: .public)")
             }

@@ -515,7 +515,7 @@ final class TranscriptViewController: UIViewController, UICollectionViewDelegate
             collectionView.layoutIfNeeded()
         }
         // iOS 16: UIView.animate(_:changes:) is iOS 18; use the duration/options form.
-        UIView.animate(withDuration: animation.duration, delay: 0, options: [], animations: changeAndLayOut, completion: nil)
+        UIView.animate(withDuration: 0.25, delay: 0, options: [], animations: changeAndLayOut, completion: nil)
     }
 
     /// iOS 26's soft edges, as the stack had them: under the header

@@ -616,7 +616,7 @@ struct ConduitApp: App {
             .task { ConduitChatSpotlight.refresh(from: WidgetSnapshotStore.production) }
             // A Reply a newer tap replaced, its route running or not
             // (offline, between retries): its words wait in its chat's draft.
-            .onChangeCompat(of: notifications.replacedReplies, initial: true) {
+            .onChangeCompat(of: notifications.replacedReplies, initial: true) { _, _ in
                 for target in notifications.takeReplacedReplies() {
                     if let reply = target.reply { appState.keepNotificationReply(reply, for: target) }
                 }
