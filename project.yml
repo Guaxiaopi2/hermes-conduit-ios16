@@ -99,8 +99,6 @@ targets:
         weak: true
       # Embedded as Conduit.app/PlugIns/ConduitNotificationService.appex.
       - target: ConduitNotificationService
-      # The configured launcher widgets are embedded with the app.
-      - target: ConduitWidgets
       # Answers the agent's on-demand locate while Conduit isn't running
       # (designs/location-awareness.md section 12).
       - target: ConduitLocationPush
