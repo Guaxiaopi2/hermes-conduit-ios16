@@ -199,7 +199,7 @@ struct WidgetConversationEntityQuery: EntityQuery {
 
     func suggestedEntities() async throws -> [WidgetConversationEntity] {
         guard let snapshot = snapshotReader() else { return [] }
-        let selectedID = intent?.workspace.workspaceID ?? snapshot.currentWorkspaceID
+        let selectedID = intent?.workspace?.workspaceID ?? snapshot.currentWorkspaceID
         guard let selectedID, let workspace = snapshot.workspaces.first(where: { $0.id == selectedID }) else { return [] }
         return workspace.choices.map {
             WidgetConversationEntity(workspaceID: selectedID, reference: $0.reference, displayName: $0.title)

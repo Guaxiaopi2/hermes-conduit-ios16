@@ -167,8 +167,10 @@ enum ConduitChatSpotlight {
                     attrs.title = chat.title ?? AppLocalization.string("Chat")
                     return CSSearchableItem(uniqueIdentifier: chat.id, domainIdentifier: "conduit.chats", attributeSet: attrs)
                 }
-                index.deleteSearchableItems(withDomainIdentifiers: ["conduit.chats"]) { _ in }
-                if !items.isEmpty { index.indexSearchableItems(items) }
+                index.deleteSearchableItems(withDomainIdentifiers: ["conduit.chats"], completionHandler: nil)
+                if !items.isEmpty {
+                    index.indexSearchableItems(items, completionHandler: nil)
+                }
             } catch {
                 logger.error("Spotlight chat index failed: \(LogRedaction.message(error), privacy: .public)")
             }

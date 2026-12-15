@@ -108,6 +108,11 @@ struct BotRosterView: View {
     }
 
     var body: some View {
+        bodyOverlays(coreBody)
+    }
+
+    @ViewBuilder
+    private var coreBody: some View {
         Group {
             // Group rows keep the list up even with no visible bot: a room
             // whose bots are all meta-hidden must stay reachable, and so
@@ -209,6 +214,11 @@ struct BotRosterView: View {
             .presentationDragIndicator(.visible)
         }
         .modifier(GroupRoomPicturePicker(request: $roomPictureRequest, target: pictureRoom))
+    }
+
+    @ViewBuilder
+    private func bodyOverlays<S: View>(_ content: S) -> some View {
+        content
         .confirmationDialog(
             AppLocalization.string("Delete this group chat?"),
             isPresented: Binding(
@@ -440,6 +450,7 @@ struct BotRosterView: View {
             editorMode = .create
         }
     }
+
 
     private var deleteDialogTitle: String {
         guard let bot = pendingDelete else { return "" }

@@ -254,7 +254,7 @@ private struct ChatBackgroundWorkSheet: View {
         .foldAwareDetents([.medium, .large])
         .sheet(item: $opened) { sheet in
             KanbanTaskDetailView(task: sheet.task, openInTasks: canOpenInTasks ? { openInTasks($0, sheet.board) } : nil)
-                .environment(sheet.store)
+                .environmentObject(sheet.store)
                 .environmentObject(appState)
                 .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
