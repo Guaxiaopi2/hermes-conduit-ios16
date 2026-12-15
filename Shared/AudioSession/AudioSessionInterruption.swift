@@ -71,23 +71,8 @@ extension Notification.Name {
 private enum AudioSessionInterruptionForwarder {
     static func start() {
         let center = NotificationCenter.default
-        if #available(iOS 27, watchOS 27, *) {
-            _ = center.addObserver(forName: AVAudioSession.didBecomeInactiveNotification, object: nil, queue: nil) { note in
-                // The app's own deactivation also makes the session
-                // inactive; only the system taking it is an interruption.
-                guard let context = note.userInfo?[AVAudioSession.deactivationContextKey] as? AVAudioSession.DeactivationContext,
-                      context.source == .system || context.interruptionContext != nil else { return }
-                AudioSessionInterruption.began.post()
-            }
-            _ = center.addObserver(forName: AVAudioSession.resumptionRecommendationNotification, object: nil, queue: nil) { note in
-                // Without its context the notification says nothing.
-                guard let context = note.userInfo?[AVAudioSession.resumptionContextKey] as? AVAudioSession.ResumptionContext else { return }
-                AudioSessionInterruption.ended(shouldResume: context.recommendation == .shouldResume).post()
-            }
-        } else {
-            _ = center.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: nil) { note in
-                AudioSessionInterruption.legacy(note)?.post()
-            }
+        _ = center.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: nil) { note in
+            AudioSessionInterruption.legacy(note)?.post()
         }
     }
 }
