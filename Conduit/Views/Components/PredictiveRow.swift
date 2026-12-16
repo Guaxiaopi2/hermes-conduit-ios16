@@ -205,6 +205,7 @@ struct PredictiveReplyChip: View {
     let edit: (String) -> Void
 
     var body: some View {
+AnyView(
         HStack(spacing: 6) {
             // A tap sends it, so it shows all of it: never cut short with
             // an ellipsis, it wraps instead.
@@ -230,6 +231,7 @@ struct PredictiveReplyChip: View {
         // A 44 pt target around the smaller chip.
         .frame(minHeight: 44)
         .contentShape(Rectangle())
+)
         .onTapGesture { send(text) }
         .onLongPressGesture(minimumDuration: 0.4) { edit(text) }
         .accessibilityElement(children: .combine)

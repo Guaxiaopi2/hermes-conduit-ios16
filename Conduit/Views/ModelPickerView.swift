@@ -401,6 +401,7 @@ struct ModelPickerView: View {
     @State private var refreshFailed = false
 
     var body: some View {
+AnyView(
         NavigationStack {
             ZStack {
                 // V2: a settings page's layout, each group's name over a
@@ -540,6 +541,7 @@ struct ModelPickerView: View {
             if focused { searchWasFocused = true }
         }
         // Esc closes the sheet, as the picker's taps already applied.
+)
         .background {
             Button(AppLocalization.string("Close")) { dismiss() }
                 .keyboardShortcut(.cancelAction)

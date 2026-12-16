@@ -729,6 +729,8 @@ struct ComposerBar: View {
 
     var body: some View {
         let _ = TranscriptPerf.note(.composerBarBody)
+AnyView(
+AnyView(
         composerWithRequestHandlers
         .onAppear {
             if loadedDraftKey == nil {
@@ -779,6 +781,7 @@ struct ComposerBar: View {
             guard inUse else { return }
             dictation.cancel()
         }
+)
         .task(id: chat.composerWaitsForResync) {
             resyncOutlastedGrace = false
             guard chat.composerWaitsForResync else { return }
@@ -855,6 +858,7 @@ struct ComposerBar: View {
             guard !Task.isCancelled, chat.activeSessionId == sessionID else { return }
             await chat.refreshContextUsage()
         }
+)
         .fileImporter(
             isPresented: $showDocumentPicker,
             allowedContentTypes: [.data],

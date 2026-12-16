@@ -158,6 +158,10 @@ struct WorkspaceFolderView: View {
     }
 
     var body: some View {
+AnyView(
+AnyView(
+AnyView(
+AnyView(
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
                 header
@@ -223,6 +227,8 @@ struct WorkspaceFolderView: View {
             appState.workspaceReveal = nil
             await show(reveal)
         }
+)
+)
         .sheet(item: $viewing, onDismiss: { explorer.closeFile() }) { entry in
             WorkspaceFileSheet(explorer: explorer, entry: entry)
                 .environmentObject(appState)
@@ -279,6 +285,8 @@ struct WorkspaceFolderView: View {
             .presentationDragIndicator(.visible)
             .environmentObject(appState)
         }
+)
+)
         .fileImporter(isPresented: $showsImporter, allowedContentTypes: [.item], allowsMultipleSelection: true) { result in
             guard case .success(let urls) = result, let folder = uploadFolder else { return }
             Task {

@@ -374,6 +374,7 @@ struct VoiceSettingsView: View {
     }
 
     var body: some View {
+AnyView(
         ZStack {
             SettingsBackdrop()
             ScrollView {
@@ -446,6 +447,7 @@ struct VoiceSettingsView: View {
             stopPhrasesCustomized = Self.isCustomStopList(phrases)
             phraseEditorsGeneration += 1
         }
+)
         .onChangeCompat(of: spokenEndConversationPhrases) { _, phrases in
             guard phrases != endPhrasesShown else { return }
             endPhrasesShown = phrases

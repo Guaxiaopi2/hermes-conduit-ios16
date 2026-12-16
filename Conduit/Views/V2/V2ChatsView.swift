@@ -711,6 +711,9 @@ struct V2ChatsView: View {
         // Read once: it walks the catalog, and the bar measures both its
         // layouts.
         let waitingApprovalCount = self.waitingApprovalCount
+AnyView(
+AnyView(
+AnyView(
         ZStack {
             V2Backdrop(isTabRoot: true)
             // Projects sits behind the folder button on the right, so it
@@ -762,6 +765,7 @@ struct V2ChatsView: View {
         // device or window wrote: clear the stored page once it's seen, so
         // showing Projects again doesn't resurrect a page the user was moved
         // off. The resolve step already keeps the list on Sessions until then.
+)
         .onChangeCompat(of: sessionsBar.showsProjects, initial: true) { _, shows in
             if V2SessionsBarControls.hidesStoredProjectsPage(sessionPresentationRaw, showsProjects: shows) {
                 sessionPresentationRaw = "sessions"
@@ -809,6 +813,7 @@ struct V2ChatsView: View {
             ConnectionRepairSetupSheet(context: context)
                 .environmentObject(appState)
         }
+)
         .sheet(isPresented: $showProjectCreator) {
             ProjectCreateSheet()
                 .presentationDetents([.large])
@@ -872,6 +877,7 @@ struct V2ChatsView: View {
                 Task { Haptics.mutationCompleted(await appState.renameProject(project, to: name)) }
             }
         }
+)
         .alert("Delete project?", isPresented: Binding(
             get: { projectPendingDeletion != nil },
             set: { if !$0 { projectPendingDeletion = nil } }

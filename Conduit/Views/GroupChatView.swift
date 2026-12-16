@@ -80,6 +80,7 @@ struct GroupChatView: View {
     }
 
     var body: some View {
+AnyView(
         Group {
             if isV2 {
                 transcript
@@ -119,6 +120,7 @@ struct GroupChatView: View {
         // Under a Bot Chat on its way (a portrait tapped beside the room),
         // the coming bot's name is the title; the room stays mounted, its
         // picks kept should that open fail.
+)
         .toolbar {
             if !coveredByBotChatComing { toolbarContent }
         }

@@ -44,6 +44,7 @@ struct RootView: View {
     }
 
     var body: some View {
+AnyView(
         ZStack {
             // A cold launch that could not reach the server yet still shows
             // the app shell over the read-only saved copy (#99).
@@ -131,6 +132,7 @@ struct RootView: View {
         // A draft shared from another app before Conduit listed any chats,
         // with more than one dashboard it could be for (#812). An alert, so
         // it shows the same on iPad, where a dialog would need an anchor.
+)
         .alert(
             Text("Which dashboard is this draft for?"),
             isPresented: Binding(

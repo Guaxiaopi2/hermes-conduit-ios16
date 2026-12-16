@@ -182,6 +182,9 @@ struct GroupRoomComposer: View {
     }
 
     var body: some View {
+AnyView(
+AnyView(
+AnyView(
         VStack(spacing: 0) {
             notices
             if !mentionCandidates.isEmpty {
@@ -239,6 +242,7 @@ struct GroupRoomComposer: View {
         // The view is keyed by room, so appear/change bracket exactly one
         // room: the draft and its files come back on reopen and are kept
         // as they change.
+)
         .onAppear {
             presence.isShown = true
             draft = appState.activeRoomDraft()
@@ -284,6 +288,7 @@ struct GroupRoomComposer: View {
         .onChangeCompat(of: pickableHandles) { _, handles in
             recipients.removeAll { !handles.contains($0.lowercased()) }
         }
+)
         .onChangeCompat(of: draft) { _, text in
             appState.saveActiveRoomDraft(text)
             mentionHighlight = nil
@@ -333,6 +338,7 @@ struct GroupRoomComposer: View {
         ) { result in
             importDocuments(result)
         }
+)
         .fullScreenCover(isPresented: $showCamera) {
             CameraCapture(
                 videoLimitMegabytes: GroupRoomFilesClient.stagingLimit(preference: attachmentLimitMegabytes, roomCap: appState.roomFileCapMegabytes),

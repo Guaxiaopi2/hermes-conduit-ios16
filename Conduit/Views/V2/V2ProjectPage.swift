@@ -166,6 +166,7 @@ struct V2ProjectPage: View {
     }
 
     var body: some View {
+AnyView(
         ZStack {
             V2Backdrop(drifts: false)
             List {
@@ -272,6 +273,7 @@ struct V2ProjectPage: View {
         // while the page shows, as All's poll does. Its tab hidden, a chat
         // over it or the app in the background stops the reads (#1827);
         // showing it again reads at once.
+)
         .task(id: "\(project.id)|\(pageShows)") {
             guard pageShows else {
                 missedReads = true

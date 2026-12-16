@@ -95,6 +95,7 @@ struct BotEditorSheet: View {
     }
 
     var body: some View {
+AnyView(
         NavigationStack {
             // Settings' own page: cards with their names over them, so the
             // sheet reads like the Settings tab (Eric 2026-11-05).
@@ -207,6 +208,7 @@ struct BotEditorSheet: View {
             onImage: usePicture,
             onFailure: { error = AppLocalization.string("That picture could not be used.") }
         )
+)
         .readsImagePlaygroundAvailability($playground)
         .onChangeCompat(of: pickedImage) { _, image in
             guard let image else { return }

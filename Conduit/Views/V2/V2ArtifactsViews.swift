@@ -379,6 +379,7 @@ private struct ArtifactsList: View {
     private var nextBefore: ArtifactFeed.Cursor? { feed?.nextCursor }
 
     var body: some View {
+AnyView(
         list
         .modifier(ArtifactsListChrome(inPanel: inPanel, query: $query, showMissing: $showMissing,
                                       offersMissing: hostServes))
@@ -414,6 +415,7 @@ private struct ArtifactsList: View {
         .sheet(item: $markdown) { document in
             MarkdownDocumentSheet(document: document)
         }
+)
         .onDisappear { openTask?.cancel() }
         .alert(
             missingIsTooLarge ? Text("Too large to open on this phone") : Text("This file is no longer on your Hermes host."),

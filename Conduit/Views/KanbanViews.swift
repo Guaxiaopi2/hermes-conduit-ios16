@@ -733,6 +733,9 @@ struct KanbanView: View {
     }
 
     var body: some View {
+AnyView(
+AnyView(
+AnyView(
         VStack(spacing: 12) {
             header
 
@@ -857,6 +860,7 @@ struct KanbanView: View {
                     .presentationDragIndicator(.visible)
             }
         }
+)
         .sheet(isPresented: $showNewBoard) {
             KanbanBoardEditorView(mode: .create, includeArchived: includeArchived)
                 .environmentObject(store)
@@ -924,6 +928,7 @@ struct KanbanView: View {
         }
         // V3C: bulk destructive confirmations operate on the STAGED immutable
         // values (frozen ids + context), never on the live selection.
+)
         .confirmationDialog(
             bulkArchiveTitle,
             isPresented: Binding(
@@ -1019,6 +1024,7 @@ struct KanbanView: View {
         // A task to show (a Pulse card's), once the board is up and showing.
         .onChangeCompat(of: appState.kanbanTaskOpenRequest, initial: true) { _, _ in openRequestedTask() }
         .onChangeCompat(of: store.loadedBoardSlug) { _, _ in openRequestedTask() }
+)
         .onChangeCompat(of: isPageShown) { _, shown in
             if !shown { foldOpenedLanes() }
         }

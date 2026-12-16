@@ -307,6 +307,7 @@ struct SessionList: View {
 
     var body: some View {
         let _ = renderMemo.reset()
+AnyView(
         VStack(spacing: 0) {
             HStack(spacing: 10) {
                 Button {
@@ -577,6 +578,7 @@ struct SessionList: View {
         }
         // The list's first read once the connection is up, when the
         // connect's own catalog sync settled without publishing one.
+)
         .task(id: "\(appState.activeProfile)|\(appState.isConnected)|\(appState.turnState == .synchronizing)") {
             await appState.loadSessionCatalogIfNeeded()
         }

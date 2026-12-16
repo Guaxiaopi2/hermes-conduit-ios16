@@ -550,6 +550,8 @@ struct ChatView: View {
         // replaced the one on screen yet: its rows stay hidden, in place, so
         // an open that stands down shows them again where they were.
         let awaitsAnotherChat = appState.chatScreenAwaitsAnotherChat
+AnyView(
+AnyView(
         VStack(spacing: 0) {
             // Message list
             sessionObservers(
@@ -611,6 +613,7 @@ struct ChatView: View {
         // needs its text view: rows scrolling in mount no UITextViews.
         .environment(\.selectableTextDrawsUntilTouched, true)
         // Gateway videos, audio and documents open from a download (#569).
+)
         .environment(\.gatewayMediaFiles, appState.gatewayMediaResolver)
         // A tapped picture pages through the chat's pictures.
         .environment(\.imageGallery, appState.chatImageGallery)
@@ -680,6 +683,7 @@ struct ChatView: View {
             .easeInOut(duration: 0.18),
             value: appState.isOpeningNotificationSession && !transcriptModel.model.drawsOpeningLine
         )
+)
         .animation(.easeInOut(duration: 0.2), value: appState.minimisedLiveVoice)
         .overlay {
             // Cross-block selection chrome (endpoint handles + copy pill),
@@ -867,6 +871,7 @@ struct ChatView: View {
     }
 
     private func lifecycleObservers(content: some View) -> some View {
+AnyView(
         content
             .onChangeCompat(of: appState.chatTranscriptRevision) { _, _ in appState.refreshChatCards() }
             .onChangeCompat(of: appState.activeSessionId) { _, _ in appState.refreshChatCards() }
@@ -956,6 +961,7 @@ struct ChatView: View {
                     await appState.refreshDelegateAgents()
                 }
             }
+)
             .onChangeCompat(of: stopsAtReplyStart) { _, _ in
                 scroller.replyStartPreferenceChanged()
             }
@@ -970,10 +976,8 @@ struct ChatView: View {
     }
 
     private func transcriptObservers(content: some View) -> some View {
+AnyView(
         content
-            // Keyed by the rows' revision: comparing the rows themselves,
-            // message by message, cost each update of a Bot Chat's open (a
-            // device trace, 2026-11-24).
             .onChangeCompat(of: appState.chatRowsOnScreenKey) { _, _ in
                 scroller.transcriptChanged(
                     messages: appState.chatRowsOnScreen,
@@ -1018,6 +1022,7 @@ struct ChatView: View {
                 appState.pendingQuotedReplyJump = nil
                 scroller.explicitMessageRequested(id: jump.messageID)
             }
+)
             .onAppear {
                 revealPendingArtifact()
                 revealPendingPinnedReply()

@@ -501,6 +501,7 @@ struct ConnectorDetailPage: View {
     private var keptListFailed: Bool { store.showsKept.contains(.connectors) && store.connectorsError != nil }
 
     var body: some View {
+AnyView(
         SettingsDetailContainer {
             if let server {
                 let state = ConnectorState.of(server, probe: probe, probing: store.probing.contains(name))
@@ -590,6 +591,7 @@ struct ConnectorDetailPage: View {
         .onChangeCompat(of: appState.currentCapabilitiesOwner) { _, _ in cancelSignIn() }
         .onChangeCompat(of: appState.client.map { ObjectIdentifier($0) }) { _, _ in cancelSignIn() }
         .onChangeCompat(of: name) { _, _ in cancelSignIn() }
+)
         .onChangeCompat(of: store.generation) { _, _ in cancelSignIn() }
         .onChangeCompat(of: server) { _, _ in cancelSignIn() }
         .fullScreenCover(item: $browser, onDismiss: {

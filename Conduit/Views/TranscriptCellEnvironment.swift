@@ -270,6 +270,11 @@ private struct TranscriptCellConduitEnvironment: ViewModifier {
     let values: TranscriptCellEnvironment
 
     func body(content: Content) -> some View {
+        return bodyStageB(bodyStageA(content))
+    }
+
+    @ViewBuilder
+    private func bodyStageA<S: View>(_ content: S) -> some View {
         content
             .environment(\.chatRowState, values.chatRowState)
             .environment(\.chatRowActions, values.chatRowActions)
@@ -279,6 +284,11 @@ private struct TranscriptCellConduitEnvironment: ViewModifier {
             .environment(\.composerStaysExpanded, values.composerStaysExpanded)
             .environment(\.chatWidthTextSteps, values.chatWidthTextSteps)
             .environment(\.columnText, values.columnText)
+    }
+
+    @ViewBuilder
+    private func bodyStageB<S: View>(_ content: S) -> some View {
+        content
             .environment(\.chatTextSize, values.chatTextSize)
             .environment(\.markdownTablePlainCells, values.markdownTablePlainCells)
             .modifier(TranscriptCellConduitEnvironmentMore(values: values))
@@ -289,6 +299,11 @@ private struct TranscriptCellConduitEnvironmentMore: ViewModifier {
     let values: TranscriptCellEnvironment
 
     func body(content: Content) -> some View {
+        return bodyStageD(bodyStageC(bodyStageB(bodyStageA(content))))
+    }
+
+    @ViewBuilder
+    private func bodyStageA<S: View>(_ content: S) -> some View {
         content
             .environment(\.quotedReplyJump, values.quotedReplyJump)
             .environment(\.chatQuoteAction, values.chatQuoteAction)
@@ -298,6 +313,11 @@ private struct TranscriptCellConduitEnvironmentMore: ViewModifier {
             .environment(\.gatewayMediaFiles, values.gatewayMediaFiles)
             .environment(\.roomFilePictures, values.roomFilePictures)
             .environment(\.roomFileReads, values.roomFileReads)
+    }
+
+    @ViewBuilder
+    private func bodyStageB<S: View>(_ content: S) -> some View {
+        content
             .environment(\.v2Shell, values.v2Shell)
             .environment(\.v2OpenBeside, values.v2OpenBeside)
             .environment(\.botZoomNamespace, values.botZoomNamespace)
@@ -306,6 +326,11 @@ private struct TranscriptCellConduitEnvironmentMore: ViewModifier {
             .environment(\.botPortraitSize, values.botPortraitSize)
             .environment(\.botChatZoomed, values.botChatZoomed)
             .environment(\.rosterRowsInScroll, values.rosterRowsInScroll)
+    }
+
+    @ViewBuilder
+    private func bodyStageC<S: View>(_ content: S) -> some View {
+        content
             .environment(\.v2TabBarClearance, values.v2TabBarClearance)
             .environment(\.windowSideInsets, values.windowSideInsets)
             .environment(\.v2ComposerRests, values.v2ComposerRests)
@@ -314,6 +339,11 @@ private struct TranscriptCellConduitEnvironmentMore: ViewModifier {
             .environment(\.roomTileDashboardID, values.roomTileDashboardID)
             .environment(\.groupRoomLooks, values.groupRoomLooks)
             .environment(\.v2ShownUpdates, values.v2ShownUpdates)
+    }
+
+    @ViewBuilder
+    private func bodyStageD<S: View>(_ content: S) -> some View {
+        content
             .environment(\.conduitAccent, values.conduitAccent)
             .environment(\.settingsGlowTint, values.settingsGlowTint)
             .environment(\.conduitBackgroundOwner, values.conduitBackgroundOwner)
@@ -325,6 +355,11 @@ private struct TranscriptCellSystemEnvironment: ViewModifier {
     let values: TranscriptCellEnvironment
 
     func body(content: Content) -> some View {
+        return bodyStageB(bodyStageA(content))
+    }
+
+    @ViewBuilder
+    private func bodyStageA<S: View>(_ content: S) -> some View {
         content
             .environment(\.locale, values.locale)
             .environment(\.dynamicTypeSize, values.dynamicTypeSize)
@@ -334,6 +369,11 @@ private struct TranscriptCellSystemEnvironment: ViewModifier {
             .environment(\.horizontalSizeClass, values.horizontalSizeClass)
             .environment(\.scenePhase, values.scenePhase)
             .environment(\.isEnabled, values.isEnabled)
+    }
+
+    @ViewBuilder
+    private func bodyStageB<S: View>(_ content: S) -> some View {
+        content
             .environment(\.openURL, values.openURL)
             .tint(Color.conduitAccent)
     }
