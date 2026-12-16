@@ -1582,6 +1582,7 @@ final class WatchDirectBroker {
         grantAnswerSessions = []
         grantAnswerApprovals = false
         guard !ids.isEmpty, let connection else { return nil }
+        let appState = self.appState
         // A call to another combined dashboard's bot revokes through that
         // dashboard, while it's still connected; once the iPhone has switched
         // to that dashboard, through the one on screen.
@@ -1593,7 +1594,6 @@ final class WatchDirectBroker {
         }
         let profile = connection.profile
         let client = grantClient
-        let appState = self.appState
         let end = Self.beginBackgroundTask("conduit.watchDirect.revoke")
         return Task {
             if let far {

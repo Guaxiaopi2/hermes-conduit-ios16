@@ -435,9 +435,10 @@ final class SessionContentSearchModel: ObservableObject {
     func update(query raw: String, context: Context?) {
         // A Hermes on screen with no search route still lets the other
         // combined dashboards' be searched.
+        let supportStore = self.support
         guard let context, let query = SessionContentSearch.searchableQuery(raw),
-              !support.isUnsupported(context.scope)
-                || context.farSearches.contains(where: { !support.isUnsupported($0.scope) }) else {
+              !supportStore.isUnsupported(context.scope)
+                || context.farSearches.contains(where: { !supportStore.isUnsupported($0.scope) }) else {
             reset()
             return
         }
