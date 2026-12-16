@@ -331,7 +331,12 @@ struct MainView: View {
     }
 
     var body: some View {
-        sidebarLayoutContent
+        mainBodyStageC(mainBodyStageB(mainBodyStageA(sidebarLayoutContent)))
+    }
+
+    @ViewBuilder
+    private func mainBodyStageA<S: View>(_ content: S) -> some View {
+        content
             // Tips in this window wait under a banner or a call's screen
             // (TipQueue); another window's banner doesn't hold them.
             .environment(\.tipsCovered, bannerOverMainScreen || appState.isVoiceCallScreenPresented)
@@ -442,6 +447,11 @@ struct MainView: View {
         }
         // Sign-out swaps this view out with a sheet possibly still up;
         // release only the main window's voice-sheet hold so an active
+    }
+
+    @ViewBuilder
+    private func mainBodyStageB<S: View>(_ content: S) -> some View {
+        content
         // dictation in another chat window stays awake (#3900).
         .onDisappear {
             ScreenAwakeCoordinator.shared.setVoiceConversation(
@@ -600,6 +610,11 @@ struct MainView: View {
             if !usesV2 { conversationOnLeave = "" }
         }
         .background(windowWidthReader)
+    }
+
+    @ViewBuilder
+    private func mainBodyStageC<S: View>(_ content: S) -> some View {
+        content
         .onPreferenceChange(MainViewWindowWidthKey.self) { availableWindowWidth = $0 }
         .onChangeCompat(of: isPersistentSidebarActive) { _, persistentActive in
             // Hard invariant: the persistent layout must never coexist with
