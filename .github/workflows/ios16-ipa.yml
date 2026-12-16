@@ -49,6 +49,25 @@ jobs:
           set -euo pipefail
           mkdir -p build/ipa/Payload
           cp -R build/archive/Conduit.xcarchive/Products/Applications/Conduit.app build/ipa/Payload/
+          APP=build/ipa/Payload/Conduit.app
+          # The archive is built with CODE_SIGNING_ALLOWED=NO, so it carries no
+          # entitlements at all (no aps-environment -> "no 'aps-environment'
+          # entitlement string" when enabling notifications). Ad-hoc sign the
+          # bundle with the project's entitlements so they travel with the IPA.
+          for fw in "$APP"/Frameworks/*; do
+            if [ -d "$fw" ] || [ -f "$fw" ]; then codesign --force --sign - "$fw" || true; fi
+          done
+          sign_ext() {
+            name="$1"; ent="$2"
+            [ -d "$APP/PlugIns/$name.appex" ] || return 0
+            if [ -f "$ent" ]; then codesign --force --sign - --entitlements "$ent" "$APP/PlugIns/$name.appex"
+            else codesign --force --sign - "$APP/PlugIns/$name.appex"; fi
+          }
+          sign_ext ConduitLocationPush ConduitLocationPush/ConduitLocationPush.entitlements
+          sign_ext ConduitNotificationService ConduitNotificationService/ConduitNotificationService.entitlements
+          sign_ext ConduitShareExtension ConduitShareExtension/ConduitShareExtension.entitlements
+          codesign --force --sign - --entitlements Conduit/Conduit.entitlements "$APP"
+          codesign -d --entitlements - "$APP" 2>&1 | head -40 || true
           cd build/ipa
           zip -r -q ../../Conduit.ipa Payload
           cd ../..
